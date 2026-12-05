@@ -1,13 +1,1 @@
- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 190">
-  <path fill="#19c9b0" d="M35 20H570L535 170H5Z"/>
-  <path fill="#101827" d="M48 30H555L523 157H20Z"/>
-  <g transform="translate(85 93)">
-    <circle r="49" fill="#f5f7fa" stroke="#b9f536" stroke-width="6"/>
-    <path fill="#101827" d="M0-20 20-6 12 18-12 18-20-6Z M-29-36-13-45-7-29-20-20Z M35-28 45-10 30-5 20-18Z M30 34 10 47 4 30 18 22Z M-42 20-29 36-18 23-25 8Z"/>
-  </g>
-  <g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-style="italic" font-size="70">
-    <text x="150" y="92" fill="#fff">HARRI</text>
-    <text x="315" y="148" fill="#b9f536">FUT</text>
-  </g>
-  <path d="M150 112H290L282 122H145Z" fill="#ffc857"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 190"><path fill="#19c9b0" d="M35 20H570L535 170H5Z"/><path fill="#101827" d="M48 30H555L523 157H20Z"/><g transform="translate(85 93)"><circle r="49" fill="#f5f7fa" stroke="#b9f536" stroke-width="6"/><path fill="#101827" d="M0-20 20-6 12 18-12 18-20-6Z M-29-36-13-45-7-29-20-20Z M35-28 45-10 30-5 20-18Z M30 34 10 47 4 30 18 22Z M-42 20-29 36-18 23-25 8Z"/></g><g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-style="italic" font-size="70"><text x="150" y="92" fill="#fff">HARRI</text><text x="315" y="148" fill="#b9f536">FUT</text></g><path d="M150 112H290L282 122H145Z" fill="#ffc857"/></svg>
