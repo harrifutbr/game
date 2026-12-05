@@ -1,7 +1,2 @@
-Harri Fut 0.8.1 — base parcial 2027
-Participantes atualizados: Série A/B/C (20/20/24), Paulista A1–A4 (16 cada). Regras simuladas simplificadas, sem elencos reais ou ligas internacionais. Crie novo save.
-Fontes: https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a
-https://ge.globo.com/pe/futebol/brasileirao-serie-b/noticia/2026/12/02/serie-b-de-2027-tem-todos-os-seus-20-clubes-participantes-definidos-veja-lista.ghtml
-https://abcfc.com.br/noticias/mais-querido-conhece-adversarios-para-a-serie-c-2027
-https://www.acidadeon.com/campinas/esportes/paulistao-2027-veja-os-times-de-todas-as-divisoes-do-campeonato/
-https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388
+# Harri Fut — edição integrada experimental
+Publique todos os arquivos e pastas na raiz do GitHub Pages. Não exige Supabase. Base anterior 0.8.1 preservada; faça backup dos dados locais antes de atualizar. Para testar o novo universo, crie uma nova carreira. Clubes e regras são experimentais, com nomes fictícios identificados; não são dados oficiais de 2027. Inclui 27 estados, quatro divisões nacionais simplificadas, 11 países adicionais, ligas paralelas, transferências, partidas 7v7, estatísticas e nove slots. Treinador e presidente têm funções iniciais, não completas. Não inclui todos os países, copas, elencos reais, regras oficiais, nuvem ou simulação completa de gestão. Teste de sintaxe JavaScript realizado; não houve teste interativo completo. HN Digital: https://harrinovaes.github.io/clientes/
