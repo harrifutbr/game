@@ -1,2 +1,1 @@
-# Harri Fut 0.5
-Reestruturação da versão 0.4 existente. Publique os arquivos na raiz do GitHub Pages. Base simplificada; não representa todos os campeonatos reais. Supabase não configurado.
+Harri Fut 0.6 — atualização experimental. Substitua os arquivos no GitHub preservando css/ e js/. Inclui partidas 7x7 simplificadas, efeitos sintetizados, estatísticas locais e marcos. Não inclui base histórica validada, treinador/presidente jogáveis, Supabase ou regras completas. Estatísticas antigas só podem ser recuperadas parcialmente. Teste de sintaxe, não teste integral de navegador.
