@@ -1,3 +1,4 @@
+const flagsAssets30=new Set(['ar', 'at', 'au', 'be', 'bo', 'br', 'ca', 'ch', 'ci', 'cl', 'cm', 'co', 'cr', 'cz', 'de', 'dk', 'dz', 'ec', 'eg', 'es', 'fj', 'fr', 'gb', 'gb-eng', 'gh', 'gr', 'gt', 'hn', 'hr', 'iq', 'ir', 'it', 'jm', 'jp', 'kr', 'ma', 'mx', 'nc', 'ng', 'nl', 'no', 'nz', 'pa', 'pe', 'pl', 'pt', 'py', 'qa', 'sa', 'sb', 'se', 'sn', 'tn', 'tr', 'us', 'uy', 'uz', 've', 'za']);
 // Interface da edição 2.2 e integração com as telas da versão original.
 let homePane22='', homeRole22=-1, sub22='', focus22='', archive22=null;
 const roleNames22=['Jogador','Treinador','Diretor de Futebol'];
@@ -8,14 +9,18 @@ let custom22;
 try{custom22=JSON.parse(localStorage.getItem(editorKey22))||[];}catch{custom22=[];}
 if(!Array.isArray(custom22))custom22=[];
 mode06=i=>roleNames22[Math.floor(i/3)]||roleNames22[0];
-function go22(p){sub22='';focus22='';notice='';page=p;render();}
+function go22(p){clearTimeout(clock30);if(p==='Vida')phoneApp30='';sub22='';focus22='';notice='';page=p;render();}
 function setFocus22(id){focus22=id;render();}
 function setSub22(id){sub22=id;focus22='';render();}
 function clubName22(name){
   const info=clubInfo22(name);
   const initials=name.split(/[ -]+/).filter(Boolean).slice(0,3).map(w=>w[0]).join('');
   const hue=Math.floor(rng22(name)()*360);
-  return `<span class="club-mark" style="--club-color:hsl(${hue} 60% 34%)">${esc(initials.toUpperCase())}</span><span>${esc(name)}${info[2]?' <span class="flag">'+flag22(info[2])+'</span>':''}</span>`;
+  const region=(s?.club===name?s.founded?.region:null)||clubLeagues22.get(name)?.find(d=>Object.hasOwn(regions,d.region))?.region;
+  const regional=region?'<img class="country-flag30" src="./assets/flags/br-'+region.toLowerCase()+'.svg" alt="'+esc(regions[region])+'">':'';
+  const iso=(region?'BR':info[2]||country22[clubLeagues22.get(name)?.[0]?.region])?.toLowerCase();
+  const image=iso&&flagsAssets30.has(iso)?'<img class="country-flag30" src="./assets/flags/'+iso+'.svg" alt="'+iso.toUpperCase()+'">':'';
+  return `<span class="club-mark" style="--club-color:hsl(${hue} 60% 34%)">${esc(initials.toUpperCase())}</span><span>${esc(name)}${image}${regional}${region?' <small class="state-flag30">'+esc(region)+'</small>':''}</span>`;
 }
 function section22(kicker,title,subtitle=''){
   return `<div class="page-heading"><span class="eyebrow">${esc(kicker)}</span><h1>${esc(title)}</h1>${subtitle?'<p>'+esc(subtitle)+'</p>':''}</div>`;
@@ -71,7 +76,7 @@ function home22(){
   if(homePane22==='slots')return change+section22('Selecione um espaço',roleNames22[homeRole22])+slots22(homeRole22);
   if(homePane22==='settings')return change+section22('Preferências','Configurações')+panel22('Som e controles',`<label class="check"><input type="checkbox" ${localStorage.hfMute==='1'?'':'checked'} onchange="localStorage.hfMute=this.checked?'0':'1'"> Ativar som das partidas</label><p>Use as setas ou WASD para mover. Espaço chuta, X passa e Q alterna jogador no controle de equipe. Os botões aparecem também na tela de jogo.</p>`)+panel22('Backup de carreira','<p>Abra uma carreira e use Ajustes para exportar ou importar o seu arquivo de progresso.</p>');
   return `<section class="cover22">
-    <div class="cover-body"><span class="eyebrow">Harri Fut 2.2</span><h1>O futebol<br>é seu<span>.</span></h1><p>Jogador, Treinador e Diretor de Futebol</p><div class="actions">${action22('Nova carreira',"document.getElementById('roles22').scrollIntoView({behavior:'smooth'})",'primary')}${slots[last]?action22('Continuar','choose('+last+')'):''}</div></div>
+    <div class="cover-body"><span class="eyebrow">Harri Fut 3.0</span><h1>O futebol<br>é seu<span>.</span></h1><p>Jogador, Treinador e Diretor de Futebol</p><div class="actions">${action22('Nova carreira',"document.getElementById('roles22').scrollIntoView({behavior:'smooth'})",'primary')}${slots[last]?action22('Continuar','choose('+last+')'):''}</div></div>
     </section><section id="roles22" class="home-section">${section22('Carreira','Escolha como jogar')}
     <div class="role-grid">${roleNames22.map((r,i)=>`<button class="role-card role-${i}" onclick="setHome22('slots',${i})"><span class="role-number" aria-hidden="true">${['10','4-3-3','HF'][i]}</span><strong>${r}</strong><small>${descriptions22[i]}</small><span class="role-link">Abrir carreira ›</span></button>`).join('')}</div>
     <div class="actions menu-actions">${action22('Minhas carreiras ('+slots.filter(Boolean).length+')',"setHome22('saves')")}${action22('Modo Editor',"setHome22('editor')")}${action22('Configurações',"setHome22('settings')")}</div>
@@ -119,12 +124,12 @@ save=function(){
 };
 const legacyRemove22=removeSlot;
 removeSlot=function(i){try{legacyRemove22(i);}catch{alert('Não foi possível atualizar as carreiras locais.');}};
-function toHome22(){save();homePane22='';s=null;render();}
+function toHome22(){clearTimeout(clock30);live30=null;save();homePane22='';s=null;render();}
 function renderNav22(){
   const pages=navGroups22.slice();
   pages.splice(4,0,...(slot>=3?['Gestão']:['Vida']));
   if(slot>=3)pages.splice(5,0,'Mercado');
-  $('nav').innerHTML=pages.map(n=>`<button data-page="${n}" ${page===n?'aria-current="page"':''} onclick="go22(this.dataset.page)">${n}</button>`).join('');
+  $('nav').innerHTML=pages.map(n=>`<button data-page="${n}" ${page===n?'aria-current="page"':''} onclick="go22(this.dataset.page)">${n==='Vida'?'Celular':n}</button>`).join('');
 }
 function badge22(team){
   return `<div class="team-badge">${clubName22(team)}</div>`;
@@ -135,7 +140,7 @@ function fixtureBox22(inDay=false){
   const team=activeSide22(f)||s.club;
   const rival=f.pair?.find(n=>n!==team)||'A definir';
   const home=f.pair?.[1]===team?rival:team, away=home===team?rival:team;
-  return `<section class="fixture-card"><div class="fixture-meta"><span class="eyebrow">${esc(f.def.name)}</span><span>${dateLabel22(f.day)}${due?' · Disponível':''}</span></div><div class="versus">${badge22(home)}<b>×</b>${badge22(away)}</div><div class="actions">${due?(inDay&&slot<6?action22(slot<3?'Jogar em 2D':'Comandar em 2D','start()','primary'):inDay?action22('Assistir em 2D','start()','primary'):action22('Abrir partida',"go22('Partida')",'primary'))+action22('Simular','simulate06()'):action22('Avançar até o jogo',"advance('match')",'primary')}</div></section>`;
+  return `<section class="fixture-card"><div class="fixture-meta"><span class="eyebrow">${esc(f.def.name)}</span><span>${dateLabel22(f.day)}${due?' · Disponível':''}</span></div><div class="versus">${badge22(home)}<b>×</b>${badge22(away)}</div><div class="actions">${due?(inDay&&slot<6?action22(slot<3?'Jogar em 2D':'Comandar em 2D','start()','primary'):inDay?action22('Assistir em 2D','start()','primary'):action22('Abrir partida',"go22('Partida')",'primary'))+(inDay?action22('Simulação interativa','startLive30()','primary'):'')+action22('Resultado imediato','simulate06()'):action22('Avançar até o jogo',"advance('match')",'primary')}</div></section>`;
 }
 function agendaView22(){
   const d=state22();
@@ -168,7 +173,7 @@ function notices22(){
 function dashboard22(){
   const stats=totals06();
   return `<div class="dashboard-lead"><div>${section22(mode06(slot)+' · '+date(),s.name)}<div class="identity-club">${clubName22(s.club)}</div></div><div class="quick-stats"><div><small>${slot<3?'Overall':'Orçamento'}</small><strong>${slot<3?s.overall:money(s.budget??100000)}</strong></div><div><small>Partidas</small><strong>${stats.games}</strong></div><div><small>${slot<3?'Energia':'Reputação'}</small><strong>${slot<3?s.energy+'%':s.reputation??20}</strong></div></div></div>
-    <div class="dash-layout"><div>${fixtureBox22()}${panel22('Calendário',`<div class="actions">${action22('+1 dia','advance(1)')}${action22('+1 semana','advance(7)')}${action22('Próximo mês',"advance('month')")}${action22('Próxima partida',"advance('match')")}</div>`)}${slot<3?panel22('Preparação',`<div class="actions">${action22('Treinar','train()')}${action22('Descansar','rest()')}</div>`):''}</div><aside>${panel22('Notificações e pendências',notices22())}</aside></div>`;
+    <div class="dash-layout"><div>${fixtureBox22()}${panel22('Calendário',`<div class="actions">${action22('+1 dia','advance(1)')}${action22('+1 semana','advance(7)')}${action22('Próximo mês',"advance('month')")}${action22('Próxima partida',"advance('match')")}</div>`)}${slot<3?panel22('Preparação',`<div class="actions">${select22(['Finalização','Passe','Defesa','Resistência'].map(f=>[f,f]),life30().focus,'life30().focus=this.value;save()')}${action22('Treinar','train()')}${action22('Descansar','rest()')}${s.challenge30?.day===s.day?['esquerda','centro','direita'].map(n=>action22(n,"aim30('"+n+"')")).join(''):action22('Desafio rápido','challenge30()')}</div>`):''}</div><aside>${panel22('Notificações e pendências',notices22())}</aside></div>`;
 }
 function historyRows22(id){
   return state22().history.filter(r=>r.id===id).slice().reverse().map(r=>[r.year,esc(r.winner)]);
@@ -234,7 +239,7 @@ function managementView22(){
       table22(['Camisa','Titular','OVR'],lineup22().map((p,i)=>[i+1,select22(roster22(s.club).map(x=>[x.id,x.position+' · '+x.name]),p.id,'replace22('+i+',this.value)'),p.overall]))))+
     panel22(director?'Projetos do clube':'Solicitações de investimento',grid22(Object.entries(projects22).map(([id,p])=>item22(p.label,`Nível ${m[id]??1} · ${money(p.cost)} · ${director?'Investir':'Solicitar'}`,'invest22',id)))+
       (!director?table22(['Solicitação','Data','Situação'],m.requests.slice(-12).reverse().map(r=>[esc(projects22[r.id].label),dateLabel22(r.day),r.pending?'Em análise':r.approved?'Aprovada':'Recusada'])):''))+
-    panel22('Movimentações',table22(['Data','Operação','Valor'],m.transactions.slice(-30).reverse().map(x=>[esc(x.date),esc(x.text),money(x.amount)])));
+    boardView30()+panel22('Movimentações',table22(['Data','Operação','Valor'],m.transactions.slice(-30).reverse().map(x=>[esc(x.date),esc(x.text),money(x.amount)])));
 }
 function marketView22(){
   const open=window22();
@@ -262,8 +267,8 @@ function rostersView22(){
 function careerView22(){
   const role=mode06(slot);
   return section22(role,s.name,s.club+' · '+(s.nation||'Brasil'))+
-    panel22('Contrato e trajetória',`<p>Salário: ${money(s.salary)} · Temporada ${state22().year}</p>${s.selection22?'<p>Seleção: '+esc(s.selection22)+'</p>':''}${action22('Buscar proposta','offer()','primary')}${s.offer?'<p>'+esc(s.offer.club)+' · '+money(s.offer.salary)+'</p>'+action22('Assinar contrato','accept()'):''}`)+
-    (slot<3?panel22('Perfil do jogador',`<p>${esc(s.pos)} · Idade ${family().age} · Overall ${s.overall} · Energia ${s.energy}%</p>`):'');
+    panel22('Contrato e trajetória',`<p>Salário: ${money(s.salary)} · Temporada ${state22().year}</p>${s.selection22?'<p>Seleção: '+esc(s.selection22)+'</p>':''}${action22('Buscar proposta','offer()','primary')}${s.offer?'<p>'+esc(s.offer.club)+' · '+money(s.offer.salary)+'</p>'+(slot<3?action22('Salário fixo',"contract30('fixed')")+action22('Salário + bônus por titularidade',"contract30('bonus')"):action22('Assinar contrato','accept()')):''}`)+
+    (slot<3?panel22('Empresário',life30().contract?.sponsor?'<p>Patrocínio ativo · '+money(life30().contract.sponsor)+'/mês</p>':(totals06().games>=5&&(s.followers||100)>=150?action22('Assinar patrocínio HF Sports','sponsor30()'):'<p>Disponível com 5 partidas e 150 seguidores.</p>'))+panel22('Perfil do jogador',`<p>${esc(s.pos)} · Idade ${family().age} · Overall ${s.overall} · Energia ${s.energy}%</p>`):'')+nextRoleView30();
 }
 function statisticsView22(){
   const t=totals06();
@@ -292,7 +297,7 @@ render=function(){
   let html;
   switch(page){
     case 'Início':html=dashboard22();break;
-    case 'Partida':html=section22('Central de jogo','Partida')+fixtureBox22(true)+agendaView22()+controls22();break;
+    case 'Partida':html=section22('Central de jogo','Partida')+fixtureBox22(true)+scoutingView30()+agendaView22()+controls22();break;
     case 'Campeonatos':html=leaguesView22();break;
     case 'Gestão':html=managementView22();break;
     case 'Mercado':html=marketView22();break;
@@ -300,7 +305,10 @@ render=function(){
     case 'Carreira':html=careerView22();break;
     case 'Estatísticas':html=statisticsView22();break;
     case 'Imprensa':renderPress20();html=$('app').innerHTML;break;
-    case 'Vida':html=section22('Fora dos gramados','Vida pessoal')+grid22(['Casa e loja','Social','Família'].map(p=>item22(p,'Abrir','go22',p)));break;
+    case 'Vida':html=phoneView30();break;
+    case 'Ao vivo':paintLive30();queueLive30();return;
+    case 'Pós-jogo':html=postGame30();break;
+    case 'Ajustes':html=settings30();break;
     default:html=legacy22(page);
   }
   $('app').innerHTML=(notice?`<div class="flash22" role="status">${esc(notice)}</div>`:'')+html;
@@ -309,7 +317,7 @@ render=function(){
 go=go22;
 
 exportSave=function(){
-  const file=new Blob([JSON.stringify({format:'harri-fut-2.2',role:mode06(slot),career:s})],{type:'application/json'});
+  const file=new Blob([JSON.stringify({format:'harri-fut-3.0',role:mode06(slot),career:s})],{type:'application/json'});
   const url=URL.createObjectURL(file), link=document.createElement('a');
   link.href=url;link.download='harri-fut-carreira.json';link.click();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
@@ -321,8 +329,9 @@ importSave=async function(input){
   try{
     if(file.size>4_000_000)throw Error('Arquivo de carreira grande demais.');
     const raw=JSON.parse(await file.text());
-    const career=raw?.format==='harri-fut-2.2'?raw.career:raw;
-    if(raw?.format==='harri-fut-2.2'&&raw.role!==mode06(slot))throw Error('Abra um espaço do modo '+raw.role+' para restaurar esta carreira.');
+    const wrapped=['harri-fut-2.2','harri-fut-3.0'].includes(raw?.format);
+    const career=wrapped?raw.career:raw;
+    if(wrapped&&raw.role!==mode06(slot))throw Error('Abra um espaço do modo '+raw.role+' para restaurar esta carreira.');
     if(!career||!['name','club'].every(k=>typeof career[k]==='string'&&career[k].trim())||
        !['day','season','cash','salary','overall','energy','played','goals','points','gf','ga'].every(k=>Number.isFinite(career[k]))||
        !Number.isInteger(career.day)||career.day<0||career.day>36525||

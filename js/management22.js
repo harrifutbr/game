@@ -152,6 +152,7 @@ function strength22(){
   return (level-60)*.85+(s.prep22||0)*.55+((management22().facility||1)-1)*1.4;
 }
 simulate06=function(){
+  if(typeof live30!=='undefined'){clearTimeout(clock30);live30=null;}
   const fixture=pending22();
   if(!fixture)return msg('Avance até a próxima partida.');
   const team=activeSide22(fixture),other=fixture.pair.find(n=>n!==team);

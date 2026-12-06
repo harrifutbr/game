@@ -33,7 +33,8 @@ function direction22(n,k){
 }
 const originalKick22=kick06;
 kick06=function(pass){if(match&&!match.paused&&slot<6)originalKick22(pass);};
-start=function(){
+start=function(fromLive=null){
+  clearTimeout(clock30);live30=null;
   const fixture=pending22();
   if(!fixture)return msg('Avance até a data da partida.');
   const team=activeSide22(fixture), opponent=fixture.pair.find(n=>n!==team);
@@ -41,29 +42,46 @@ start=function(){
     <span class="eyebrow">${esc(fixture.def.name)}</span><div id="score" class="scoreboard"></div>
     <div id="field22" aria-label="Campo de futebol em 2D"></div>
     ${slot<6?`<div class="controls"><div class="direction">${[['↑','ArrowUp'],['←','ArrowLeft'],['↓','ArrowDown'],['→','ArrowRight']].map(([n,k])=>direction22(n,k)).join('')}</div><div class="actions">${action22('A · Chutar','kick06(false)','primary')}${action22('B · Passar','kick06(true)')}${slot>=3?action22('Trocar atleta','switch22()'):''}</div></div>`:''}
-    <p id="matchEvent">Apito inicial.</p><div class="actions"><button id="pause22" onclick="pause22()">Pausar</button>${action22('Sair da partida',"go22('Partida')")}</div>
+    <p id="matchEvent">Apito inicial.</p><div class="actions"><button id="pause22" onclick="pause22()">Pausar</button>${fromLive?action22('Voltar à narração','returnLive30()'):action22('Sair da partida',"go22('Partida')")}</div>
     </section>`;
   keys={};
   match={a:0,b:0,g:0,ass:0,t:90,last:performance.now(),cool:0,ball:{x:450,y:260,vx:0,vy:0},
     players:[],lastTouch:null,previous:null,opponent22:opponent,team22:team,watch:slot>=6,paused:false,
     homeSpeed22:1+Math.max(-.2,Math.min(.26,strength22()/100)),color22:s.founded?.color&&/^#[a-f\d]{6}$/i.test(s.founded.color)?s.founded.color:'#e8e9e6'};
-  const shape=shapes22[s.formation]||shapes22['4-3-3'];
+  const full=localStorage.getItem('hf30-field')==='11';
+  const shape=full?shapeFull30(s.formation):shapes22[s.formation]||shapes22['4-3-3'];
   const styleShift=({Ofensivo:24,Defensivo:-33,'Posse de bola':8})[s.style]||0;
   for(let side=0;side<2;side++){
-    const setup=side?shapes22['4-4-2']:shape;
+    const setup=side?(full?shapeFull30('4-4-2'):shapes22['4-4-2']):shape;
     setup.forEach(([x,y],i)=>{
       const hx=side?900-x:x+(i?styleShift:0);
       match.players.push({team:side,i,x:hx,y,hx,hy:y});
     });
   }
   if(!match.watch){
-    const index=slot>=3?5:({Goleiro:0,Defensor:2,Meia:4,Atacante:5})[s.pos]??5;
+    const index=full?(slot>=3?10:({Goleiro:0,Defensor:2,Meia:6,Atacante:10})[s.pos]??10):(slot>=3?5:({Goleiro:0,Defensor:2,Meia:4,Atacante:5})[s.pos]??5);
     match.p=match.players[index];
-    if(index>=5)match.p.x=430;
+    if(index>=(full?9:5))match.p.x=430;
+  }
+  if(fromLive){
+    match.sourceLive30=fromLive;
+    Object.assign(match,{a:fromLive.a,b:fromLive.b,g:fromLive.g,ass:fromLive.ass,t:Math.max(1,90-fromLive.minute)});
   }
   sound06('whistle');
   bootField22(match);
 };
+function returnLive30(){
+  if(!match?.sourceLive30)return;
+  const {sourceLive30:m,a,b,g,ass,t}=match;
+  Object.assign(m,{a,b,g,ass,minute:Math.min(89,Math.floor(90-t)),choice:'',paused:true});
+  tell30(m,'A transmissão volta à narração após o trecho em 2D.','change');
+  live30=m;page='Ao vivo';render();
+}
+function shapeFull30(formation){
+  const counts=(formations22.includes(formation)?formation:'4-3-3').split('-').map(Number);
+  return [[65,260],...counts.flatMap((n,i)=>Array.from({length:n},(_,j)=>
+    [185+i*228/(counts.length-1),275+(j-(n-1)/2)*(n===1?0:330/n)]))];
+}
 function bootField22(session){
   const host=$('field22');
   if(!window.Phaser){

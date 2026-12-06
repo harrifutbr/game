@@ -269,6 +269,7 @@ function scoreCPU22(d,item,a,b,i){
 function playRound22(d,item,userIndex=-1,userScore=[]){
   const {def,pairs,round,c}=item;
   const result=pairs.map(([a,b],i)=>i===userIndex?userScore:scoreCPU22(d,item,a,b,i));
+  settle30(d,item,result);
   if(!c){
     (d.results[def.id]??=[])[round]=result;
     const planned=regular22(def,d)[round].day;
@@ -391,6 +392,7 @@ function closeSeason22(){
     defs.forEach((l,i)=>{teams[l.id]=carry[i];});
   }
   for(const [id,c] of Object.entries(d.cups))if(c.champion)d.history.push({id,year:d.year,winner:c.champion});
+  recordSeason30(d);
   s.season22={year:d.year+1,teams,results:{},cups:{},history:d.history.filter(h=>h.year>=d.year-9),seed:d.seed};
   s.season++;s.played=s.goals=s.points=s.gf=s.ga=0;
   s.news.push('Nova temporada · '+(d.year+1)+' · acessos e rebaixamentos atualizados');
@@ -404,10 +406,7 @@ function advanceTime22(target){
     s.day=next;s.energy=Math.min(100,s.energy+8);
     familyStep();
     processRequests22();
-    if(s.day%30===0){
-      s.cash+=s.salary-650-familyCost();
-      s.news.push('Salário creditado e despesas do mês pagas.');
-    }
+    moneyDay30();
     if(s.day%30===0&&slot>=3&&(management22().academy||1)>1){
       budgetChange22((management22().academy-1)*700,'Receita de formação · categorias de base');
     }
@@ -433,7 +432,7 @@ opponent=()=>{
   const item=peek22();
   return item?.pair?.find(n=>n!==activeSide22(item))||'A definir';
 };
-finish=function(a,b,g=0,ass=0){
+finish=function(a,b,g=0,ass=0,report=null){
   const item=pending22();
   if(!item)return msg('Avance até o dia da partida.');
   const team=activeSide22(item), other=item.pair.find(n=>n!==team);
@@ -449,7 +448,7 @@ finish=function(a,b,g=0,ass=0){
   t.matches.push(line);s.news.push(line);
   for(const goal of [1,50,100,250,500,1000])if(t.goals>=goal&&t.goals-g<goal)t.milestones.push(goal+' gols na carreira');
   s.played++;s.goals+=g;s.gf+=a;s.ga+=b;s.points+=a>b?3:a===b?1:0;s.energy=Math.max(0,s.energy-12);
-  if(a>b)s.cash+=200;
+  resultLife30(item,a,b,g,ass,report);
   if(slot>=3&&!item.def.players)s.budget=(s.budget??100000)+(item.pair[0]===team?2200+((management22().stadium||1)-1)*350:850)+(a>b?1800:0);
-  page='Início';msg(a+' × '+b+' · '+item.def.name);
+  page='Pós-jogo';msg(a+' × '+b+' · '+item.def.name);
 };
