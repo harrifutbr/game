@@ -1,1 +1,11 @@
-{"clubs":[{"name":"Clube Exemplo (fictício)","players":[{"name":"Jogador Exemplo","position":"Atacante","age":22}]}]}
+{
+  "clubs": [
+    {
+      "name": "Clube Exemplo (fictício)",
+      "players": [
+        { "name": "Jogador Exemplo", "position": "Atacante", "age": 22, "overall": 68 },
+        { "name": "Outro Jogador", "position": "GOL", "age": 27, "overall": 72 }
+      ]
+    }
+  ]
+}
