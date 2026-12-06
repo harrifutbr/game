@@ -58,3 +58,19 @@
   .phone-aside30 > p,.phone-aside30 > .actions { display:none; }
   .phone-body30 { min-height:390px; }
 }
+.rank40 {display:inline-block;min-width:3.5ch;border-left:4px solid var(--zone40,transparent);padding:.17rem .35rem;}
+.club-table40 {display:inline-flex;align-items:center;white-space:nowrap;gap:.4rem;}
+.club-table40.own40 {color:var(--accent);background:#d8fc6219;border-radius:.3rem;padding:.2rem .35rem;}
+.recent40 {display:flex;gap:.22rem;white-space:nowrap;}
+.form40 {min-width:22px;min-height:22px;padding:0;border:0;border-radius:50%;font-size:.73rem;margin:0;color:#111;background:#adb6b2;font-weight:800;}
+.form-V {background:#80df82;}
+.form-D {background:#f8757f;}
+.latest40 {outline:1px solid currentColor;outline-offset:1px;}
+.legend40 {display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.65rem 0;color:var(--sub);}
+.legend40 i {display:inline-block;width:.7rem;height:.7rem;margin-right:.4rem;border-radius:.15rem;}
+.pitch40 {max-width:32rem;margin:.65rem auto;text-align:center;}
+.pitch40 svg {display:block;width:100%;height:auto;}
+.pitch40 figcaption {font-size:.8rem;color:var(--sub);padding:.3rem;}
+.event30 button {margin-left:auto;font-size:.74rem;min-height:32px;padding:.26rem .5rem;}
+.crest40 {object-fit:contain;padding:2px;background:#ffffff0d;}
+.original-mark40 {clip-path:polygon(0 0,100% 0,100% 66%,50% 100%,0 66%);border-radius:.3rem .3rem 0 0;}
