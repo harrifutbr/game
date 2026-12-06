@@ -36,7 +36,7 @@ with sync_playwright() as p:
     page.get_by_text('Atleta QA',exact=True).wait_for()
     assert page.evaluate("roster22(s.club)[0].overall")==85
     page.get_by_role('button',name='Gestão',exact=True).click()
-    page.get_by_text('Centro de treinamento',exact=True).click()
+    page.locator('article').filter(has=page.get_by_role('heading',name='Centro de treinamento',exact=True)).get_by_role('button').click()
     assert page.evaluate('management22().requests[0].pending')
     assert page.evaluate('s.budget')==100000
     page.evaluate('advance(3)')
@@ -47,13 +47,14 @@ with sync_playwright() as p:
     page.get_by_label('Formação').select_option('3-5-2')
     assert page.evaluate('s.formation')=='3-5-2'
     page.get_by_role('button',name='Mercado',exact=True).click()
+    page.once('dialog',lambda d:d.accept())
     page.get_by_role('button',name='Contratar').first.click()
     assert page.evaluate('management22().signings.length')==1
     assert page.evaluate('roster22(s.club).length')==24
     career(6,'Atlético da Estação',True)
     assert page.evaluate("state22().teams['SP:4'].includes(s.club)")
     page.get_by_role('button',name='Gestão',exact=True).click()
-    page.get_by_text('Estádio',exact=True).click()
+    page.locator('article').filter(has=page.get_by_role('heading',name='Estádio',exact=True)).get_by_role('button').click()
     assert page.evaluate("s.budget===78000 && management22().stadium===2 && !management22().requests.length")
     page.evaluate("advance('match');go22('Partida');start()")
     page.locator('#field22 canvas').wait_for()
