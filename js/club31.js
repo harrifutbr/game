@@ -36,9 +36,9 @@ function squadRows31(){
 }
 rostersView22=function(){
   rosterPick22||=s.club;
-  return section22('Dados esportivos','Central de elencos','Atletas fictícios ou importados')+
+  return section22('Dados esportivos','Central de elencos','Nomes de referência, atletas fictícios e importações')+
     panel22('Pesquisar elenco',`<div class="fields"><label>Buscar clube<input type="search" oninput="filterRoster22(this.value)"></label><label>Clube<select id="rosterPick22" onchange="rosterPick22=this.value;render()"></select></label><label>Buscar jogador<input type="search" value="${esc(rosterTerm31)}" oninput="filterSquad31('q',this.value)"></label><label>Posição${select22(positions31,rosterPos31,"filterSquad31('pos',this.value)").replace('<select','<select aria-label="Posição"')}</label></div><label>Importar elenco JSON<input type="file" accept="application/json,.json" onchange="importRoster(this)"></label><p><a href="./modelo-elencos.json" download>Baixar modelo JSON</a></p>`)+
-    panel22(rosterPick22,`<p>${esc(clubInfo22(rosterPick22).filter(Boolean).join(' · '))}</p><div id="squadResults31">${squadRows31()}</div>`);
+    panel22(rosterPick22,`<p>${esc(clubInfo22(rosterPick22).filter(Boolean).join(' · '))}</p>${realSquad44(rosterPick22)?'<p><a href="'+esc(realSquad44(rosterPick22).source)+'" target="_blank" rel="noopener">Fonte do elenco de referência</a> · OVR simulado</p>':'<p>Sem elenco real de referência para este clube na edição.</p>'}<div id="squadResults31">${squadRows31()}</div>`);
 };
 function plannedPositions31(){
   const shape=(formations22.includes(s.formation)?s.formation:formations22[0]).split('-').map(Number);
@@ -94,7 +94,7 @@ function championshipCards31(){
   const search=championshipTerm31||championshipType31||championshipRegion31;
   const renderCards=xs=>grid22(xs.map(x=>item22(x.name,(regions[x.region]||x.region||x.type)+(x.mine?' · Meu clube':''),'openChampionship31',x.type+'|'+x.id)));
   return search?(rows.length?'<p>'+rows.length+' competição(ões)</p>'+renderCards(rows):'<p>Nenhuma competição encontrada.</p>'):
-    panel22('Minhas competições',renderCards(rows.filter(x=>x.mine)))+
+    paulRoute41()+panel22('Minhas competições',renderCards(rows.filter(x=>x.mine)))+
     (compFavorites40().length?panel22('Favoritos',renderCards(rows.filter(x=>compFavorites40().includes(x.id)))):'')+
     panel22('Acesso rápido',renderCards(rows.filter(x=>['BR:0','BR:1','SP:0','SP:1','SP:2','SP:3','cup:BR','lib','ucl'].includes(x.id)&&!x.mine)));
 }

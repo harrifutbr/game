@@ -81,7 +81,7 @@ function home22(){
   if(homePane22==='slots')return change+section22('Selecione um espaço',roleNames22[homeRole22])+slots22(homeRole22);
   if(homePane22==='settings')return change+section22('Preferências','Configurações')+panel22('Som e controles',`<label class="check"><input type="checkbox" ${localStorage.hfMute==='1'?'':'checked'} onchange="localStorage.hfMute=this.checked?'0':'1'"> Ativar som das partidas</label><p>Use as setas ou WASD para mover. Espaço chuta, X passa e Q alterna jogador no controle de equipe. Os botões aparecem também na tela de jogo.</p>`)+panel22('Backup de carreira','<p>Abra uma carreira e use Ajustes para exportar ou importar o seu arquivo de progresso.</p>');
   return `<section class="cover22">
-    <div class="cover-body"><span class="eyebrow">Harri Fut 4.0</span><h1>O futebol<br>é seu<span>.</span></h1><p>Jogador, Treinador e Diretor de Futebol</p><div class="actions">${action22('Nova carreira',"document.getElementById('roles22').scrollIntoView({behavior:'smooth'})",'primary')}${slots[last]?action22('Continuar','choose('+last+')'):''}</div></div>
+    <div class="cover-body"><span class="eyebrow">Harri Fut 4.4</span><h1>O futebol<br>é seu<span>.</span></h1><p>Jogador, Treinador e Diretor de Futebol</p><div class="actions">${action22('Nova carreira',"document.getElementById('roles22').scrollIntoView({behavior:'smooth'})",'primary')}${slots[last]?action22('Continuar','choose('+last+')'):''}</div></div>
     </section><section id="roles22" class="home-section">${section22('Carreira','Escolha como jogar')}
     <div class="role-grid">${roleNames22.map((r,i)=>`<button class="role-card role-${i}" onclick="setHome22('slots',${i})"><span class="role-number" aria-hidden="true">${['10','4-3-3','HF'][i]}</span><strong>${r}</strong><small>${descriptions22[i]}</small><span class="role-link">Abrir carreira ›</span></button>`).join('')}</div>
     <div class="actions menu-actions">${action22('Minhas carreiras ('+slots.filter(Boolean).length+')',"setHome22('saves')")}${action22('Modo Editor',"setHome22('editor')")}${action22('Configurações',"setHome22('settings')")}</div>
@@ -146,7 +146,7 @@ function fixtureBox22(inDay=false){
   const team=activeSide22(f)||s.club;
   const rival=f.pair?.find(n=>n!==team)||'A definir';
   const home=f.pair?.[1]===team?rival:team, away=home===team?rival:team;
-  return `<section class="fixture-card"><div class="fixture-meta"><span class="eyebrow">${esc(f.def.name)}</span><span>${dateLabel22(f.day)}${due?' · Disponível':''}</span></div><div class="versus">${badge22(home)}<b>×</b>${badge22(away)}</div><div class="actions">${due?(inDay&&slot<6?action22(slot<3?'Jogar em 2D':'Comandar em 2D','start()','primary'):inDay?action22('Assistir em 2D','start()','primary'):action22('Abrir partida',"go22('Partida')",'primary'))+(inDay?action22('Simulação interativa','startLive30()','primary'):'')+action22('Resultado imediato','simulate06()'):action22('Avançar até o jogo',"advance('match')",'primary')}</div></section>`;
+  return `<section class="fixture-card"><div class="fixture-meta"><span class="eyebrow">${esc(f.def.name)}</span><span>${dateLabel22(f.day)}${due?' · Disponível':''}</span></div><p class="fixture-stage42">${esc(phase42(f))}</p><div class="versus">${badge22(home)}<b>×</b>${badge22(away)}</div>${aggregate42(f,[home,away])?'<p class="aggregate42">'+esc(aggregate42(f,[home,away]))+'</p>':''}<div class="actions">${due?(inDay&&slot<6?action22(slot<3?'Jogar em 2D':'Comandar em 2D','start()','primary'):inDay?action22('Assistir em 2D','start()','primary'):action22('Abrir partida',"go22('Partida')",'primary'))+(inDay?action22('Simulação interativa','startLive30()','primary'):'')+action22('Resultado imediato','simulate06()'):action22('Avançar até o jogo',"advance('match')",'primary')}</div></section>`;
 }
 function agendaView22(){
   const d=state22();
@@ -161,7 +161,7 @@ function agendaView22(){
   return panel22('Próximos jogos confirmados',table22(['Data prevista','Competição','Mandante','Visitante'],rows.map(item=>{
     const [a,b]=item.pairs[ownIndex22(item)];
     last=Math.max(last+1,item.day);
-    return [dateLabel22(last),esc(item.def.name),esc(a),esc(b)];
+    return [dateLabel22(last),esc(item.def.name)+'<small class="stage42">'+esc(phase42(item))+'</small>',esc(a),esc(b)];
   })));
 }
 function notices22(){
@@ -179,7 +179,7 @@ function notices22(){
 function dashboard22(){
   const stats=totals06();
   return `<div class="dashboard-lead"><div>${section22(mode06(slot)+' · '+date(),s.name)}<div class="identity-club">${clubName22(s.club)}</div></div><div class="quick-stats"><div><small>${slot<3?'Overall':'Orçamento'}</small><strong>${slot<3?s.overall:money(s.budget??100000)}</strong></div><div><small>Partidas</small><strong>${stats.games}</strong></div><div><small>${slot<3?'Energia':'Reputação'}</small><strong>${slot<3?s.energy+'%':s.reputation??20}</strong></div></div></div>
-    <div class="dash-layout"><div>${fixtureBox22()}${panel22('Próximos jogos',fixtureTable40(fixtures40().future.slice(0,5))+action22('Calendário completo',"go22('Calendário')"))}${slot>=3&&slot<6?'<div class="actions">'+action22('Editar escalação',"go22('Escalação')",'primary')+'</div>':''}${panel22('Calendário',`<div class="actions">${action22('+1 dia','advance(1)')}${action22('+1 semana','advance(7)')}${action22('Próximo mês',"advance('month')")}${action22('Próxima partida',"advance('match')")}</div>`)}${slot<3?panel22('Preparação',`<div class="actions">${select22(['Finalização','Passe','Defesa','Resistência'].map(f=>[f,f]),life30().focus,'life30().focus=this.value;save()')}${action22('Treinar','train()')}${action22('Descansar','rest()')}${s.challenge30?.day===s.day?['esquerda','centro','direita'].map(n=>action22(n,"aim30('"+n+"')")).join(''):action22('Desafio rápido','challenge30()')}</div>`):''}</div><aside>${panel22('Notificações e pendências',notices22())}</aside></div>`;
+    <div class="dash-layout"><div>${fixtureBox22()}${paulRoute41()}${panel22('Próximos jogos',fixtureTable40(fixtures40().future.slice(0,5))+action22('Calendário completo',"go22('Calendário')"))}${slot>=3&&slot<6?'<div class="actions">'+action22('Editar escalação',"go22('Escalação')",'primary')+'</div>':''}${panel22('Calendário',`<div class="actions">${action22('+1 dia','advance(1)')}${action22('+1 semana','advance(7)')}${action22('Próximo mês',"advance('month')")}${action22('Próxima partida',"advance('match')")}</div>`)}${slot<3?panel22('Preparação',`<div class="actions">${select22(['Finalização','Passe','Defesa','Resistência'].map(f=>[f,f]),life30().focus,'life30().focus=this.value;save()')}${action22('Treinar','train()')}${action22('Descansar','rest()')}${s.challenge30?.day===s.day?['esquerda','centro','direita'].map(n=>action22(n,"aim30('"+n+"')")).join(''):action22('Desafio rápido','challenge30()')}</div>`):''}</div><aside>${panel22('Notificações e pendências',notices22())}</aside></div>`;
 }
 function historyRows22(id){
   return state22().history.filter(r=>r.id===id).slice().reverse().map(r=>[r.year,esc(r.winner)]);
@@ -213,11 +213,11 @@ function leaguesView22(){
   const def=cups.find(x=>x.id===focus22);
   if(!def)return back+heading;
   const cup=cupAt22(def,d),pool=cup?.seed||((def.every>1&&(d.year-2029)%def.every!==0)?[]:def.pool(d));
-  return back+section22(def.category,def.name,(def.groups?'Grupos e mata-mata':def.legs===2?'Mata-mata de ida e volta':'Mata-mata em jogo único')+' · simulação')+
-    favoriteButton40(def.id)+(def.id==='state:SP'?paulPanel40():'')+leadersPanel40(def,d)+
-    panel22(cup?.champion?'Campeão':'Participantes',cup?.champion?esc(cup.champion):pool.length?pool.map(esc).join(' · '):'Sem participantes definidos nesta temporada.')+
+  return back+section22(def.category,def.name,(def.id==='state:SP'&&(!cup||cup.profile43)?'Grupos, play-in e mata-mata de ida e volta':def.id==='state:RJ'&&(!cup||cup.profile43)?'Mata-mata de ida e volta':def.groups?'Grupos e mata-mata':def.legs===2?'Mata-mata de ida e volta':'Mata-mata em jogo único')+' · simulação')+
+    favoriteButton40(def.id)+(def.id==='state:SP'?paulPanel40():def.id==='state:RJ'?rioPanel43():'')+leadersPanel40(def,d)+
+    panel22(cup?.champion?'Campeão':def.id==='state:SP'&&!cup?'Projeção de participantes':'Participantes',cup?.champion?esc(cup.champion):pool.length?pool.map(esc).join(' · '):'Sem participantes definidos nesta temporada.')+
     (cup?.groups?.length?panel22('Classificação dos grupos',grid22(cupTables22(cup).map((rows,i)=>`<div><h3>Grupo ${String.fromCharCode(65+i)}</h3>${table22(['Equipe','J','SG','Pts'],rows.map(r=>[esc(r.name),r.j,r.gf-r.ga,r.p]))}</div>`))):'')+
-    panel22('Fases',cup?.rounds.length?cup.rounds.map((r,i)=>`<details ${i===cup.rounds.length-1?'open':''}><summary>${r.preliminary?'Fase preliminar':r.group?'Grupos · Rodada '+(i+1-(cup.pre40?1:0)):def.legs===2?'Fase '+(Math.floor(i/2)+1)+' · '+(i%2?'Volta':'Ida'):'Fase '+(i+1-(cup.groups?.length?3:0)-(cup.pre40?1:0))} · ${dateLabel22(r.day)}</summary>${table22(['Mandante','Placar','Visitante','Classificado'],r.pairs.map(([a,b],j)=>[esc(a),r.result[j].join(' × '),esc(b),esc(r.winners[j]||'—')]))}</details>`).join(''):'<p>Aguardando o início.</p>')+
+    panel22('Fases',cup?.rounds.length?cup.rounds.map((r,i)=>`<details ${i===cup.rounds.length-1?'open':''}><summary>${esc(phase42({...r,def,c:cup,round:i},d))} · ${dateLabel22(r.day)}</summary>${table22(['Mandante','Placar','Visitante','Classificado'],r.pairs.map(([a,b],j)=>[esc(a),r.result[j].join(' × '),esc(b),esc(r.winners[j]||'—')]))}</details>`).join(''):'<p>Aguardando o início.</p>')+
     panel22('Campeões',table22(['Ano','Campeão'],historyRows22(def.id)));
 }
 function archiveView22(){
@@ -274,7 +274,7 @@ function rostersView22(){
 function careerView22(){
   const role=mode06(slot);
   return section22(role,s.name,s.club+' · '+(s.nation||'Brasil'))+
-    panel22('Contrato e trajetória',`<p>Salário: ${money(s.salary)} · Temporada ${state22().year}</p>${s.selection22?'<p>Seleção: '+esc(s.selection22)+'</p>':''}${action22('Buscar proposta','offer()','primary')}${s.offer?'<p>'+esc(s.offer.club)+' · '+money(s.offer.salary)+'</p>'+(slot<3?action22('Salário fixo',"contract30('fixed')")+action22('Salário + bônus por titularidade',"contract30('bonus')"):action22('Assinar contrato','accept()')):''}`)+
+    panel22('Contrato e trajetória',`<p>Salário: ${money(s.salary)} · Temporada ${state22().year}</p>${s.selection22?'<p>Seleção: '+esc(s.selection22)+'</p>':''}${action22('Buscar proposta','offer()','primary')}${'<p>Nível de mercado '+careerIndex44().level+'/99 · Acessos no clube atual: '+careerIndex44().gained+'</p>'}${s.offer?'<p>'+esc(s.offer.club)+' · '+money(s.offer.salary)+(s.offer.level44?' · Nível do clube '+s.offer.level44:' · Proposta anterior ao novo critério')+'</p>'+(slot<3?action22('Salário fixo',"contract30('fixed')")+action22('Salário + bônus por titularidade',"contract30('bonus')"):action22('Assinar contrato','accept()')):''}`)+
     (slot<3?panel22('Empresário',life30().contract?.sponsor?'<p>Patrocínio ativo · '+money(life30().contract.sponsor)+'/mês</p>':(totals06().games>=5&&(s.followers||100)>=150?action22('Assinar patrocínio HF Sports','sponsor30()'):'<p>Disponível com 5 partidas e 150 seguidores.</p>'))+panel22('Perfil do jogador',`<p>${esc(s.pos)} · Idade ${family().age} · Overall ${s.overall} · Energia ${s.energy}%</p>`):'')+nextRoleView30();
 }
 function statisticsView22(){

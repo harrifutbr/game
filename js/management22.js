@@ -10,17 +10,24 @@ function roster22(club,historical=false){
   const management=management22();
   const current=club===s.club, key=key22(club);
   const imported=Object.hasOwn(s.rosters||{},club)?s.rosters[club]:[];
-  const list=(historical?[]:imported).map((p,i)=>({...p,id:'i-'+key+'-'+i,overall:p.overall||62,tag:'Importado'}));
+  const importedPlayers=(historical?[]:imported).map((p,i)=>({...p,id:'i-'+key+'-'+i,overall:p.overall||62,tag:'Importado'}));
+  const source=typeof realSquad44==='function'?realSquad44(club):null;
+  const list=importedPlayers.length?importedPlayers:sourcePlayers44(source,club);
   const random=rng22(club);
   const first=['Gabriel','Lucas','Rafael','Mateus','André','Daniel','Bruno','Felipe','Caio','João','Pedro','Vitor','Yuri','Léo','Nicolas','Leonardo','Enzo','Henry','Samuel','Gustavo'];
   const last=['Ferraz','Monteiro','Valença','Lopes','Moura','Campos','Vieira','Alves','Rocha','Costa','Dias','Pires','Bastos','Mendes','Freitas','Amaral','Matos','Pereira','Neves','Reis'];
   const pick=a=>a[Math.floor(random()*a.length)];
   const basis=clubLeagues22.get(club)?.some(l=>l.level===0&&!regions[l.region])?55:47;
+  const counts=positions22.map(pos=>list.filter(p=>p.position===pos).length);
+  const quota=[3,7,7,6];
   for(let i=0;list.length<23;i++){
-    list.push({id:'g-'+key+'-'+i,name:pick(first)+' '+pick(last),position:positions22[i<3?0:i<10?1:i<17?2:3],age:17+Math.floor(random()*19),overall:basis+Math.floor(random()*24),tag:'Fictício'});
+    const idx=counts.findIndex((n,k)=>n<quota[k]);
+    if(idx<0)break;
+    counts[idx]++;
+    list.push({id:'g-'+key+'-'+i,name:pick(first)+' '+pick(last),position:positions22[idx],age:17+Math.floor(random()*19),overall:basis+Math.floor(random()*24),tag:'Fictício'});
   }
   if(historical)return list;
-  return list.filter(p=>!management.departures.includes(p.id)).concat(current?management.signings:[]);
+  return list.filter(p=>!management.departures.includes(p.id)).concat(current?management.signings:[],(s.soldTo41||[]).filter(x=>x.club===club).map(x=>x.player));
 }
 function management22(){
   s.management22??={club:s.club,signings:[],departures:[],lineup:[],requests:[],transactions:[],facility:1,lastTrain:-1};
@@ -179,13 +186,6 @@ simulate06=function(){
   s.prep22=Math.max(0,(s.prep22||0)-2);
   finish(a,b,g,ass);
 }
-offer=function(){
-  if(slot<3&&!window22())return msg('A próxima janela de transferências ainda está fechada.');
-  const list=playableClubs22.filter(n=>n!==s.club);
-  const club=list[Math.floor(Math.random()*list.length)];
-  s.offer={club,salary:s.salary+500};
-  msg('Nova proposta recebida.');
-};
 accept=function(){
   if(!s.offer||!playableClubs22.includes(s.offer.club))return;
   if(slot<3&&!window22())return msg('Contrato disponível durante a janela.');
@@ -224,3 +224,58 @@ importRoster=async function(input){
     msg('Arquivo inválido. Confira o modelo de elencos incluído no jogo.');
   }
 };
+function clubStanding44(club,d=state22()){
+  const ratings=leagueDefs22.filter(l=>(d.teams[l.id]||l.clubs).includes(club)).map(l=>{
+    if(l.region==='BR')return [87,74,64,55][l.level]??45;
+    if(l.region==='SP')return [68,57,48,40,33][l.level]??32;
+    if(Object.hasOwn(regions,l.region))return 53-l.level*9;
+    const top=new Set(['Inglaterra','Espanha','Alemanha','Itália','França']);
+    return (top.has(l.region)?88:73)-l.level*14;
+  });
+  return Math.max(30,...ratings);
+}
+function careerIndex44(){
+  const d=state22(), games=totals06(), standing=clubStanding44(s.club,d);
+  const active=leagueDefs22.filter(l=>(d.teams[l.id]||l.clubs).includes(s.club));
+  const origin=clubLeagues22.get(s.club)||[];
+  const gained=active.reduce((max,l)=>{
+    const start=origin.find(x=>x.region===l.region);
+    return start?Math.max(max,start.level-l.level):max;
+  },0);
+  const titles=d.history.filter(h=>h.winner===s.club&&h.year>=2027).length;
+  const form=(life30().recent40||[]).slice(-5);
+  const points=form.reduce((n,m)=>n+(m.a>m.b?3:m.a===m.b?1:0),0);
+  const formBoost=form.length?((points/form.length)-1)*3:0;
+  const level=slot<3?s.overall+Math.min(8,2*(games.goals+games.assists)/Math.max(1,games.games))+formBoost:
+    .65*standing+.35*(s.reputation??20)+gained*6+Math.min(12,titles*2)+formBoost+Math.min(8,games.games/18);
+  return {standing,level:Math.round(Math.max(30,Math.min(99,slot<3?level:Math.max(standing-5,level)))),titles,gained};
+}
+offer=function(){
+  if(slot<3&&!window22())return msg('A próxima janela de transferências ainda está fechada.');
+  if(s.offer?.level44&&s.offer.day44===s.day)return msg('Você já tem uma proposta de hoje.');
+  const d=state22(), assessment=careerIndex44();
+  const options=playableClubs22.filter(n=>n!==s.club&&!n.includes('(fic.)')).map(club=>({club,target:clubStanding44(club,d)}));
+  const floor=slot<3?assessment.level-10:Math.max(assessment.standing-6,assessment.level-10);
+  const candidates=options.filter(o=>o.target>=floor&&o.target<=assessment.level+11&&Math.abs(o.target-assessment.level)<=12);
+  const best=(candidates.length?candidates:options.filter(o=>o.target>=floor)).sort((a,b)=>Math.abs(a.target-assessment.level)-Math.abs(b.target-assessment.level)).slice(0,18);
+  if(!best.length)return msg('Nenhum clube no seu patamar está negociando hoje.');
+  const random=rng22(s.club+'|'+s.day+'|'+assessment.level);
+  const selected=best[Math.floor(random()*best.length)];
+  const base=Math.round((850+Math.max(0,selected.target-32)**2*8)/50)*50;
+  s.offer={club:selected.club,salary:Math.max(s.salary+250,base),level44:selected.target,day44:s.day};
+  msg('Nova proposta compatível com sua trajetória.');
+};
+function realSquad44(club){
+  const known=Object.hasOwn(SQUADS44.lookup,key22(club))?SQUADS44.lookup[key22(club)]:null;
+  const alternate=Object.keys(aliasBR22).find(name=>aliasBR22[name]===club&&Object.hasOwn(SQUADS44.lookup,key22(name)));
+  const id=known||SQUADS44.lookup[key22(alternate||'')];
+  return id?SQUADS44.clubs[id]:null;
+}
+function sourcePlayers44(source,club){
+  if(!source)return [];
+  const basis=clubLeagues22.get(club)?.some(l=>l.level===0&&!Object.hasOwn(regions,l.region))?66:54;
+  const slots=[4,10,10,8];
+  return positions22.flatMap((pos,i)=>source.players.filter(p=>p[2]===pos).slice(0,slots[i])).map(([id,name,position,age])=>({
+    id:'r-'+id,name,position,age,overall:basis+Math.floor(rng22(id)()*17),tag:'Nome real · OVR simulado'
+  }));
+}

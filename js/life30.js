@@ -135,7 +135,7 @@ function resultLife30(item,a,b,g,ass,report){
     mail30(person,text);
   }
   const rival=item.pair.find(n=>n!==activeSide22(item));
-  const recap={day:s.day,club:activeSide22(item),rival,competition:item.def.name,a,b,g,ass,report:report||null};
+  const recap={day:s.day,club:activeSide22(item),rival,competition:item.def.name,stage42:phase42(item),a,b,g,ass,report:report||null};
   d.last=recap;
   (d.recent40??=[]).push(recap);if(d.recent40.length>10)d.recent40.shift();
   if(g>0||a>b||item.c?.champion){d.album.push({...recap,report:null});if(d.album.length>40)d.album.shift();}

@@ -55,10 +55,5 @@ function phoneView30(){
 function postGame30(){
   const r=life30().last;
   if(!r)return section22('Partidas','Pós-jogo','Os detalhes aparecem depois da primeira partida.');
-  const m=r.report;
-  return section22(r.competition,'Pós-jogo',dateLabel22(r.day))+
-    `<div class="score30">${badge22(r.club)}<div><strong>${r.a} × ${r.b}</strong><small>Fim de jogo</small></div>${badge22(r.rival)}</div>
-    <div class="actions">${action22('Voltar à carreira',"go22('Início')",'primary')}${action22('Classificação',"go22('Classificação')")}${slot<3?action22('Mensagens',"phoneOpen30('Mensagens')"):action22('Gestão',"go22('Gestão')")}</div>`+
-    (m?panel22(m.mode,`<p>Finalizações ${m.shots.join(' × ')}${m.onTarget?' · No alvo '+m.onTarget.join(' × '):''} · Decisões bem-sucedidas ${m.successes}/${m.choices} · Substituições ${m.substitutions}</p>`+
-      m.log.map(row=>`<div class="event30 ${row.kind}"><b>${row.minute}′</b>${esc(row.text)}</div>`).join('')):panel22('Resumo',`<p>${slot<3?'Você registrou '+r.g+' gol(s) e '+r.ass+' assistência(s).':'O resultado foi registrado na competição.'}</p>`));
+  return postGameCompact44(r);
 }

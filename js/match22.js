@@ -39,7 +39,7 @@ start=function(fromLive=null){
   if(!fixture)return msg('Avance até a data da partida.');
   const team=activeSide22(fixture), opponent=fixture.pair.find(n=>n!==team);
   $('app').innerHTML=`<section class="game22 panel">
-    <span class="eyebrow">${esc(fixture.def.name)}</span><div id="score" class="scoreboard"></div>
+    <span class="eyebrow">${esc(fixture.def.name)}</span><p class="fixture-stage42">${esc(phase42(fixture))}</p>${aggregate42(fixture,fixture.pair)?'<p class="aggregate42">'+esc(aggregate42(fixture,fixture.pair))+'</p>':''}<div id="score" class="scoreboard"></div>
     <div id="field22" aria-label="Campo de futebol em 2D"></div>
     ${slot<6?`<div class="controls"><div class="direction">${[['↑','ArrowUp'],['←','ArrowLeft'],['↓','ArrowDown'],['→','ArrowRight']].map(([n,k])=>direction22(n,k)).join('')}</div><div class="actions">${action22('A · Chutar','kick06(false)','primary')}${action22('B · Passar','kick06(true)')}${slot>=3?action22('Trocar atleta','switch22()'):''}</div></div>`:''}
     <p id="matchEvent">Apito inicial.</p><div class="actions"><button id="pause22" onclick="pause22()">Pausar</button>${fromLive?action22('Voltar à narração','returnLive30()'):action22('Sair da partida',"go22('Partida')")}</div>

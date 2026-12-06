@@ -92,15 +92,15 @@ const leaguesIn22 = (region,data) => leagueDefs22.filter(d=>d.region===region).m
 const cupPool22 = (regions,data,from=0,to=4) => regions.flatMap(r=>(leaguesIn22(r,data)[0]||[]).slice(from,to));
 const nationalCups22 = {BR:'Copa do Brasil',Inglaterra:'FA Cup',Espanha:'Copa del Rey',Alemanha:'DFB-Pokal',Itália:'Coppa Italia',França:'Coupe de France',Portugal:'Taça de Portugal',Argentina:'Copa Argentina',México:'Copa México',Japão:'Copa do Imperador'};
 for (const region of Object.keys(country22)) {
-  addCup22('cup:'+region,nationalCups22[region] || 'Copa nacional · '+region,'Copas nacionais',region==='BR'?[5,54,110,208,278,338]:offsets22(61,49),d=>unique22((region==='BR'?[d.berths40?.Copa]:[]).concat(leaguesIn22(region,d).flat())).filter(Boolean).slice(0,region==='BR'?64:32));
+  addCup22('cup:'+region,nationalCups22[region] || 'Copa nacional · '+region,'Copas nacionais',region==='BR'?[5,54,110,208,278,338]:offsets22(61,49),d=>unique22((region==='BR'?[d.berths40?.Copa,d.rioBerths43?.Copa]:[]).concat(leaguesIn22(region,d).flat())).filter(Boolean).slice(0,region==='BR'?64:32));
 }
 for (const region of Object.keys(regions)){
-  addCup22('state:'+region,({SP:'Copa Paulista',RJ:'Copa Rio',RS:'Copa FGF'})[region]||'Copa estadual · '+regions[region],'Copas estaduais',offsets22(189,24,region==='SP'?7:5),d=>leaguesIn22(region,d).flat().slice(0,region==='SP'?96:32));
+  addCup22('state:'+region,({SP:'Copa Paulista',RJ:'Copa Rio',RS:'Copa FGF'})[region]||'Copa estadual · '+regions[region],'Copas estaduais',offsets22(189,24,region==='SP'?7:5),d=>region==='SP'?paulEntrants43(d).flat().filter(Boolean):region==='RJ'?rioFirst43.flat().concat(rioDirect43):leaguesIn22(region,d).flat().slice(0,32));
 }
 addCup22('super:BR','Supercopa do Brasil','Copas nacionais',[23],d=>unique22(['BR:0','cup:BR'].map(id=>d.history.findLast(h=>h.id===id&&h.year===d.year-1)?.winner).filter(Boolean).concat(cupPool22(['BR'],d,0,2))).slice(0,2));
 addCup22('regional:NE','Copa do Nordeste','Copas regionais',offsets22(82,21,4),d=>cupPool22(['AL','BA','CE','MA','PB','PE','PI','RN','SE'],d,0,2).slice(0,16));
 addCup22('regional:CV','Copa Verde','Copas regionais',offsets22(83,21,4),d=>cupPool22(['AC','AM','AP','DF','ES','GO','MT','MS','PA','RO','RR','TO'],d,0,2).slice(0,16));
-addCup22('regional:SS','Copa Sul-Sudeste','Copas regionais',offsets22(85,21,4),d=>cupPool22(['MG','SP','RJ','SC','PR','RS'],d,0,2));
+addCup22('regional:SS','Copa Sul-Sudeste','Copas regionais',offsets22(85,21,4),d=>unique22([d.rioBerths43?.Regional,...cupPool22(['MG','SP','RJ','SC','PR','RS'],d,0,2)].filter(Boolean)));
 for (const [id,name,zone,low,high,days] of [
  ['lib','Libertadores','sul',0,4,offsets22(117,42)],['sula','Sul-Americana','sul',4,8,offsets22(124,42)],
  ['recopa','Recopa Sul-Americana','sul',0,1,[44]],
@@ -224,9 +224,18 @@ function standings22(def,d=state22()){
   return rank07({rows:[...rows.values()]});
 }
 function cupAt22(def,d,create=false){
-  if(d.cups[def.id])return d.cups[def.id];
+  const existing=d.cups[def.id];
+  if(existing){
+    if(create&&!existing.profile43&&!existing.rounds.length){
+      const revised=buildRegional43(def,d);
+      if(revised)return d.cups[def.id]=revised;
+    }
+    return existing;
+  }
   if(def.every>1 && (d.year-2029)%def.every!==0)return null;
   if(!create)return null;
+  const regional=buildRegional43(def,d);
+  if(regional)return d.cups[def.id]=regional;
   const pool=unique22(def.pool(d));
   if(def.id==='lib'){
     const prelim=libQualifiers40(d);
@@ -242,6 +251,7 @@ function roundCup22(def,d,create=false){
   const days=competitionDates40(def,c);
   if(!c||c.champion||c.rounds.length>=days.length)return null;
   const day=yearStart22(d.year)+days[c.rounds.length];
+  if(c.profile43)return regionRound43(def,c,d,day);
   if(c.pre40&&c.rounds.length===0)return {def,c,round:0,day,pairs:c.prelim,preliminary:true};
   const groupDay=c.rounds.length-(c.pre40?1:0);
   if(c.groups?.length&&groupDay<3){
@@ -282,6 +292,7 @@ function playRound22(d,item,userIndex=-1,userScore=[]){
   const {def,pairs,round,c}=item;
   const result=pairs.map(([a,b],i)=>i===userIndex?userScore:scoreCPU22(d,item,a,b,i));
   settle30(d,item,result);
+  if(c?.profile43)return regionalResult43(d,item,result,userIndex);
   if(!c){
     (d.results[def.id]??=[])[round]=result;
     const planned=regular22(def,d)[round].day;
@@ -304,7 +315,7 @@ function playRound22(d,item,userIndex=-1,userScore=[]){
     if(item.second){x+=previous.result[i][1];y+=previous.result[i][0];}
     if(x!==y)return x>y?a:b;
     if(def.tie==='seed')return c.seed.indexOf(a)<c.seed.indexOf(b)?a:b;
-    return rng22(d.seed+def.id+round+i)()<.5?a:b;
+    return i===userIndex&&item.penWinner44&&[a,b].includes(item.penWinner44)?item.penWinner44:rng22(d.seed+def.id+round+i)()<.5?a:b;
   });
   c.rounds.push({pairs,result,winners,day:item.day,preliminary:!!item.preliminary});
   if(item.preliminary){
@@ -372,11 +383,11 @@ function peek22(){
   for(const def of cupDefs22){
     if(!d.cups[def.id] && (def.id.startsWith('play:') || !def.pool(d).includes(def.players?s.selection22:s.club)))continue;
     const c=d.cups[def.id];
-    if(c?.champion||c&&!c.alive.includes(def.players?s.selection22:s.club))continue;
+    if(c?.champion||c&&!c.alive.includes(def.players?s.selection22:s.club)&&!(c.profile43==='rj'&&(c.rounds.length<=2&&c.direct.includes(s.club)||c.rounds.length>=8&&c.bronze43?.includes(s.club))))continue;
     if(def.every>1&&(d.year-2029)%def.every!==0)continue;
     const known=roundCup22(def,d);
     if(known&&ownIndex22(known)>=0)candidates.push(known);
-    else if(!c)candidates.push({def,day:yearStart22(d.year)+def.days[0],pairs:[]});
+    else if(!c)candidates.push({def,day:yearStart22(d.year)+competitionDates40(def,null)[0],pairs:[]});
   }
   for(const item of candidates)item.day=Math.max(item.day,(d.lastPlayed??-2)+1);
   const next=candidates.sort((a,b)=>a.day-b.day)[0];
@@ -413,8 +424,8 @@ function closeSeason22(){
   }
   for(const [id,c] of Object.entries(d.cups))if(c.champion)d.history.push({id,year:d.year,winner:c.champion});
   recordSeason30(d);updateCareerTotals40(d);
-  const berths40=cupPath40(d,teams);
-  s.season22={year:d.year+1,teams,berths40,results:{},cups:{},history:d.history.filter(h=>h.year>=d.year-9),seed:d.seed};
+  const berths40=cupPath40(d,teams),rioBerths43=rioPath43(d,teams,berths40);
+  s.season22={year:d.year+1,teams,berths40,rioBerths43,results:{},cups:{},history:d.history.filter(h=>h.year>=d.year-9),seed:d.seed};
   s.season++;s.played=s.goals=s.points=s.gf=s.ga=0;
   s.news.push('Nova temporada · '+(d.year+1)+' · acessos e rebaixamentos atualizados');
 }
@@ -459,7 +470,8 @@ finish=function(a,b,g=0,ass=0,report=null){
   const team=activeSide22(item), other=item.pair.find(n=>n!==team);
   const score=item.pair[0]===team?[a,b]:[b,a];
   const d=state22();
-  recordPlayers40(d,item,item.index,team,a,b,g,ass);
+  recordPlayers40(d,item,item.index,team,a,b,g,ass,report);
+  item.penWinner44=report?.shoot44?.winner;
   playRound22(d,item,item.index,score);
   d.lastPlayed=s.day;
   const t=totals06();

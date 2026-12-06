@@ -15,60 +15,71 @@ function findOffer40(id){
 function playerPrice40(p){return Math.max(1000,Math.round(p.overall*p.overall*2/100)*100);}
 function playerWage40(p){return Math.max(300,Math.round((p.overall-35)*30/50)*50);}
 function offers40(){return management22().offers40??=[];}
+function interestedClubs41(player,day){
+  const d=state22(), defs=leagueDefs22.filter(l=>(d.teams[l.id]||l.clubs).includes(s.club));
+  const local=unique22(defs.flatMap(l=>leaguesIn22(l.region,d).flat())).filter(n=>n!==s.club);
+  const candidates=local.length>=3?local:unique22(local.concat(playableClubs22)).filter(n=>n!==s.club);
+  const random=rng22(s.club+'|'+player.id+'|'+day);
+  const pool=candidates.slice(), bids=[];
+  while(bids.length<3&&pool.length){
+    const [club]=pool.splice(Math.floor(random()*pool.length),1);
+    bids.push({club,amount:Math.round(playerPrice40(player)*(.82+random()*.43)/50)*50});
+  }
+  return bids.sort((a,b)=>b.amount-a.amount);
+}
 function listPlayer40(id){
-  if(slot<3||!roster22(s.club).some(p=>p.id===id))return;
-  if(offers40().some(x=>x.id===id&&['Anunciado','Proposta'].includes(x.state)))return msg('Este atleta já está listado.');
-  offers40().push({id,day:s.day,state:'Anunciado'});
-  msg('Atleta colocado à venda.');
+  if(slot<3)return;
+  const p=roster22(s.club).find(x=>x.id===id);
+  if(!p)return;
+  let item=offers40().find(x=>x.id===id&&['Anunciado','Proposta'].includes(x.state));
+  if(!item){item={id,day:s.day,state:'Proposta',name:p.name};offers40().push(item);}
+  if(!item.bids?.length)item.bids=interestedClubs41(p,item.day);
+  item.state='Proposta';
+  marketTab31='offers';
+  msg(p.name+' · '+item.bids.length+' propostas disponíveis agora.');
 }
 function transferDay40(){
-  if(slot<3)return;
-  const m=management22();
-  if(window22())for(const bid of offers40()){
-    if(bid.state==='Anunciado'&&s.day-bid.day>=2){
-      const p=roster22(s.club).find(x=>x.id===bid.id);
-      if(!p){bid.state='Encerrado';continue;}
-      const rng=rng22(s.club+p.id+bid.day);
-      bid.bid=Math.round(playerPrice40(p)*(.86+rng()*.38)/50)*50;
-      bid.state='Proposta';bid.until=s.day+6;
-      s.news.push('Proposta de venda recebida · '+p.name);
-    }
-  }
-  for(const bid of offers40())if(bid.state==='Proposta'&&s.day>bid.until)bid.state='Expirada';
-  if(s.day%30===0){
-    const fee=Object.values(m.wages40||{}).reduce((n,x)=>n+x,0);
-    if(fee)budgetChange22(-fee,'Folha mensal dos reforços contratados');
-  }
+  if(slot<3||s.day%30)return;
+  const fee=Object.values(management22().wages40||{}).reduce((n,x)=>n+x,0);
+  if(fee)budgetChange22(-fee,'Folha mensal dos reforços contratados');
 }
-function answerTransfer40(idx,decision){
-  const bid=offers40()[idx];
-  if(slot<3||!bid||bid.state!=='Proposta'||!window22()||s.day>bid.until)return;
-  if(decision==='reject'){bid.state='Recusada';return msg('Proposta recusada.');}
-  if(decision==='counter'){
-    if(bid.counter)return;
-    bid.counter=true;
-    if(rng22(bid.id+bid.bid)()<.55){bid.bid=Math.round(bid.bid*1.12/50)*50;return msg('Contraproposta aceita. Confirme a venda na caixa de propostas.');}
-    bid.state='Recusada';return msg('O comprador recusou a contraproposta.');
-  }
-  const roster=roster22(s.club),p=roster.find(x=>x.id===bid.id);
+function answerTransfer40(idx,decision,bidIndex=0){
+  const item=offers40()[idx];
+  if(slot<3||!item||item.state!=='Proposta')return;
+  if(decision==='reject'){item.state='Recusada';return msg('Propostas recusadas.');}
+  const bid=item.bids?.[bidIndex];
+  if(decision!=='accept'||!bid)return;
+  const roster=roster22(s.club),p=roster.find(x=>x.id===item.id);
   if(!p||roster.length<=18||roster.filter(x=>x.position===p.position).length<=2)return msg('A venda deixaria o elenco sem cobertura suficiente.');
-  if(!confirm('Vender '+p.name+' por '+money(bid.bid)+'?'))return;
+  if(!confirm('Vender '+p.name+' para '+bid.club+' por '+money(bid.amount)+'?'))return;
   const m=management22();
   m.departures.push(p.id);
   m.signings=m.signings.filter(x=>x.id!==p.id);
   m.lineup=m.lineup.filter(x=>x!==p.id);
   if(m.wages40)delete m.wages40[p.id];
-  budgetChange22(bid.bid,'Venda · '+p.name);
-  bid.state='Aceita';bid.name=p.name;
-  msg('Venda confirmada.');
+  (s.soldTo41??=[]).push({club:bid.club,player:{...p,tag:'Transferido'}});
+  budgetChange22(bid.amount,'Venda · '+p.name+' → '+bid.club);
+  Object.assign(item,{state:'Aceita',name:p.name,buyer:bid.club,bid:bid.amount});
+  msg(p.name+' vendido ao '+bid.club+' · '+money(bid.amount)+' no orçamento.');
 }
 function saleBox40(){
   const names=new Map(roster22(s.club).map(p=>[p.id,p.name]));
-  return panel22('Caixa de propostas',table22(['Atleta','Situação','Valor','Prazo',''],offers40().map((b,i)=>[
-    esc(names.get(b.id)||b.name||'Atleta vendido'),b.state,b.bid?money(b.bid):'—',b.until?dateLabel22(b.until):'—',
-    b.state==='Proposta'&&window22()?'<div class="actions">'+action22('Aceitar',"answerTransfer40("+i+",'accept')")+
-      action22('Recusar',"answerTransfer40("+i+",'reject')")+(!b.counter?action22('Contraproposta',"answerTransfer40("+i+",'counter')"):'')+'</div>':'—'
-  ])));
+  const offers=offers40();
+  for(const item of offers.filter(x=>['Anunciado','Proposta'].includes(x.state)&&!x.bids?.length)){
+    const p=roster22(s.club).find(x=>x.id===item.id);
+    if(p){item.bids=interestedClubs41(p,item.day);item.state='Proposta';}
+    else item.state='Encerrado';
+  }
+  const actionNeeded=offers.map((b,i)=>({b,i})).filter(({b})=>b.state==='Proposta');
+  const completed=offers.filter(b=>b.state!=='Proposta').slice(-20).reverse();
+  return section22('Mercado','Caixa de propostas')+
+    (actionNeeded.length?actionNeeded.map(({b,i})=>panel22(names.get(b.id)||b.name||'Atleta',table22(['Clube interessado','Proposta',''],b.bids.map((bid,j)=>[
+      esc(bid.club),money(bid.amount)+(j===0?' · Maior proposta':''),action22('Aceitar proposta',"answerTransfer40("+i+",'accept',"+j+")",j===0?'primary':'secondary')
+    ]))+action22('Recusar todas',"answerTransfer40("+i+",'reject')"))).join(''):
+      '<p>Nenhuma proposta aberta. Na aba Vender, escolha um atleta para receber ofertas na hora.</p>')+
+    (completed.length?panel22('Histórico de propostas',table22(['Atleta','Situação','Clube','Valor'],completed.map(b=>[
+      esc(names.get(b.id)||b.name||'Atleta'),esc(b.state),esc(b.buyer||'—'),b.bid?money(b.bid):'—'
+    ]))):'');
 }
 function savedScouts40(){
   return management22().watch40??=[];
@@ -85,7 +96,7 @@ function marketRows40(){
   if(marketTab31==='sell')return table22(['Atleta','Pos.','OVR','Cobertura','Valor estimado',''],roster22(s.club).filter(p=>
       (!marketPos31||p.position===marketPos31)&&key22(p.name).includes(key22(marketTerm31))).map(p=>[
       esc(p.name),p.position,p.overall,(roster22(s.club).filter(x=>x.position===p.position).length-1)+' opção(ões)',
-      money(playerPrice40(p)),item22('Colocar à venda','','listPlayer40',p.id)]));
+      money(playerPrice40(p)),item22('Receber propostas','','listPlayer40',p.id)]));
   if(marketTab31==='offers')return saleBox40();
   const q=key22(marketTerm31);
   const pool=marketTab31==='watch'?savedScouts40():q.length>=3?fullMarket40():marketPool22();
@@ -129,7 +140,8 @@ marketView22=function(){
       <label>Posição${select22(positions31,marketPos31,"applyMarket31('pos',this.value)").replace('<select','<select aria-label="Posição"')}</label>
       ${marketTab31!=='sell'?`<label>Preço máximo<input type="number" min="0" value="${esc(marketLimit40)}" oninput="moreMarket40('limit',this.value)"></label>
       <label>Ordenar por${select22([['price','Preço'],['overall','Overall'],['age','Idade']],marketSort40,"moreMarket40('sort',this.value)")}</label>`:''}</div>`)+
-    `<p><small>Digite pelo menos três letras para pesquisar todo o catálogo de atletas jogáveis. A lista mostra até 50 resultados.</small></p><div class="panel" id="marketResults31">${marketRows40()}</div>`+comparison;
+    (marketTab31==='buy'?'<p><small>Digite pelo menos três letras para pesquisar todo o catálogo de atletas jogáveis.</small></p>':marketTab31==='sell'?'<p>Selecione um atleta para receber ofertas, comparar valores e fechar a venda na hora.</p>':'')+
+    `<div class="panel" id="marketResults31">${marketRows40()}</div>`+comparison;
 };
 function directory40(){
   return section22('Futebol','Pesquisar')+`<label>Clube ou competição<input type="search" placeholder="Ex.: Comercial, Paulista ou Libertadores" value="${esc(directoryQuery40)}" oninput="updateDirectory40(this.value)"></label><div id="directoryResults40">${directoryRows40()}</div>`;
