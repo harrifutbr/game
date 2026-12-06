@@ -1,0 +1,210 @@
+// Elenco, mercado e decisões de comissão técnica e diretoria.
+const formations22=['4-3-3','4-4-2','3-5-2','4-2-3-1'];
+const tactics22=['Equilibrado','Ofensivo','Defensivo','Posse de bola'];
+const positions22=['GOL','DEF','MEI','ATA'];
+function clubInfo22(club){
+  const match=Object.keys(aliasBR22).find(name=>aliasBR22[name]===club&&HF_DATA.metadata[key22(name)]);
+  return HF_DATA.metadata[key22(club)]||HF_DATA.metadata[key22(match||'')]||['','','','',''];
+}
+function roster22(club){
+  const management=management22();
+  const current=club===s.club, key=key22(club);
+  const imported=Object.hasOwn(s.rosters||{},club)?s.rosters[club]:[];
+  const list=imported.map((p,i)=>({...p,id:'i-'+key+'-'+i,overall:p.overall||62,tag:'Importado'}));
+  const random=rng22(club);
+  const first=['Gabriel','Lucas','Rafael','Mateus','André','Daniel','Bruno','Felipe','Caio','João','Pedro','Vitor','Yuri','Léo','Nicolas','Leonardo','Enzo','Henry','Samuel','Gustavo'];
+  const last=['Ferraz','Monteiro','Valença','Lopes','Moura','Campos','Vieira','Alves','Rocha','Costa','Dias','Pires','Bastos','Mendes','Freitas','Amaral','Matos','Pereira','Neves','Reis'];
+  const pick=a=>a[Math.floor(random()*a.length)];
+  const basis=clubLeagues22.get(club)?.some(l=>l.level===0&&!regions[l.region])?55:47;
+  for(let i=0;list.length<23;i++){
+    list.push({id:'g-'+key+'-'+i,name:pick(first)+' '+pick(last),position:positions22[i<3?0:i<10?1:i<17?2:3],age:17+Math.floor(random()*19),overall:basis+Math.floor(random()*24),tag:'Fictício'});
+  }
+  return list.filter(p=>!management.departures.includes(p.id)).concat(current?management.signings:[]);
+}
+function management22(){
+  s.management22??={club:s.club,signings:[],departures:[],lineup:[],requests:[],transactions:[],facility:1,lastTrain:-1};
+  if(s.management22.club!==s.club){
+    const {requests,transactions}=s.management22;
+    s.management22={club:s.club,signings:[],departures:[],lineup:[],requests,transactions,facility:1,lastTrain:-1};
+  }
+  return s.management22;
+}
+function window22(){
+  const stamp=stamp22(s.day).slice(5);
+  return refBR22.transfer_windows.some(([a,b])=>a.slice(5)<=stamp&&stamp<=b.slice(5));
+}
+function log22(text,amount=0){
+  management22().transactions.push({date:date(),text,amount});
+}
+function budgetChange22(amount,description){
+  s.budget=(s.budget??100000)+amount;
+  log22(description,amount);
+}
+function baseLineup22(){
+  const r=roster22(s.club);
+  const formation=(formations22.includes(s.formation)?s.formation:formations22[0]).split('-').map(Number);
+  const quota=[1,formation[0],formation.slice(1,-1).reduce((a,b)=>a+b,0),formation.at(-1)];
+  const preferred=positions22.flatMap((p,i)=>r.filter(x=>x.position===p).sort((a,b)=>b.overall-a.overall).slice(0,quota[i]));
+  return preferred.concat(r.filter(p=>!preferred.includes(p))).slice(0,11).map(p=>p.id);
+}
+function lineup22(){
+  const d=management22(), roster=roster22(s.club);
+  const valid=d.lineup.filter(id=>roster.some(p=>p.id===id));
+  return unique22(valid.concat(baseLineup22())).slice(0,11).map(id=>roster.find(p=>p.id===id)).filter(Boolean);
+}
+function replace22(i,id){
+  if(slot<3||slot>=6)return;
+  const list=lineup22().map(p=>p.id);
+  const existing=list.indexOf(id);
+  if(existing>=0)list[existing]=list[i];
+  list[i]=id;management22().lineup=list;
+  save();render();
+}
+function changeTactic22(field,value){
+  if(slot<3||slot>=6)return;
+  const options=field==='formation'?formations22:tactics22;
+  if(!options.includes(value))return;
+  s[field]=value;
+  if(field==='formation')management22().lineup=[];
+  msg('Plano tático atualizado.');
+}
+function training22(){
+  const m=management22();
+  if(slot<3||slot>=6||m.lastTrain===s.day)return;
+  m.lastTrain=s.day;
+  s.prep22=Math.min(12,(s.prep22||0)+3);
+  msg('Sessão concluída. Preparação da equipe +3.');
+}
+const projects22={
+  facility:{label:'Centro de treinamento',cost:15000},
+  stadium:{label:'Estádio',cost:22000},
+  scouting:{label:'Observação de atletas',cost:8000},
+  academy:{label:'Categorias de base',cost:12000}
+};
+function invest22(id){
+  if(slot<3||!Object.hasOwn(projects22,id))return;
+  const p=projects22[id],m=management22();
+  if(slot<6){
+    if(m.requests.some(x=>x.id===id&&x.pending))return msg('Já existe uma solicitação em análise.');
+    m.requests.push({id,pending:true,day:s.day});
+    return msg('Solicitação encaminhada à diretoria.');
+  }
+  if((s.budget??100000)<p.cost)return msg('Orçamento insuficiente.');
+  budgetChange22(-p.cost,'Investimento · '+p.label);
+  m[id]=(m[id]??1)+1;
+  msg('Investimento realizado.');
+}
+function processRequests22(){
+  const m=s.management22;
+  if(!m||slot<3||slot>=6)return;
+  for(const r of m.requests.filter(x=>x.pending&&s.day-x.day>=3)){
+    const p=projects22[r.id];
+    r.pending=false;
+    r.approved=(s.budget??100000)>=p.cost*2;
+    if(r.approved){
+      budgetChange22(-p.cost,'Solicitação aprovada · '+p.label);
+      m[r.id]=(m[r.id]??1)+1;
+    }
+    s.news.push('Diretoria '+(r.approved?'aprovou':'recusou')+' o pedido de investimento em '+p.label+'.');
+  }
+}
+function marketPool22(){
+  const primary=clubLeagues22.get(s.club)?.[0]||leagueDefs22[0];
+  const rng=rng22(s.club+' mercado '+stamp22(s.day).slice(0,7));
+  const local=leaguesIn22(primary.region,state22()).flat();
+  const clubs=unique22(local.concat(playableClubs22)).filter(n=>n!==s.club);
+  const results=[];
+  for(let i=0;i<32;i++){
+    const club=clubs[Math.floor(rng()*Math.min(clubs.length,350))];
+    const list=roster22(club);
+    const p=list[Math.floor(rng()*list.length)];
+    if(!p||results.some(x=>x.id===p.id)||roster22(s.club).some(x=>x.id===p.id))continue;
+    results.push({...p,club,cost:Math.round((4000+p.overall*p.overall*3-(p.age-20)*180)/100)*100});
+    if(results.length>=Math.min(24,12+((management22().scouting||1)-1)*3))break;
+  }
+  return results;
+}
+function sign22(id){
+  if(slot<3||!window22())return msg('O mercado está fechado.');
+  const m=management22(), player=marketPool22().find(p=>p.id===id);
+  if(!player||roster22(s.club).length>=40)return msg('A contratação está indisponível.');
+  if((s.budget??100000)<player.cost)return msg('Orçamento insuficiente.');
+  m.departures.push(player.id);m.signings.push(player);
+  budgetChange22(-player.cost,'Contratação · '+player.name);
+  s.news.push(s.club+' contrata '+player.name+'.');
+  msg('Jogador contratado.');
+}
+function sellPlayer22(id){
+  if(slot<3||!window22())return msg('O mercado está fechado.');
+  const r=roster22(s.club),p=r.find(x=>x.id===id);
+  if(!p||r.length<=18||r.filter(x=>x.position===p.position).length<=2)return msg('A operação deixaria o elenco sem cobertura suficiente.');
+  const m=management22();
+  m.departures.push(id);m.signings=m.signings.filter(x=>x.id!==id);
+  m.lineup=m.lineup.filter(x=>x!==id);
+  budgetChange22(Math.round(p.overall*p.overall*2/100)*100,'Venda · '+p.name);
+  msg('Venda concluída.');
+}
+const clubReputation22 = n => clubLeagues22.get(n)?.some(l=>l.level===0&&!regions[l.region])?5:0;
+function strength22(){
+  if(slot<3)return (s.overall-60)*.26-(100-s.energy)*.12;
+  const roster=slot<6?lineup22():roster22(s.club);
+  const level=roster.reduce((n,p)=>n+p.overall,0)/Math.max(1,roster.length);
+  return (level-60)*.85+(s.prep22||0)*.55+((management22().facility||1)-1)*1.4;
+}
+simulate06=function(){
+  const fixture=pending22();
+  if(!fixture)return msg('Avance até a próxima partida.');
+  const team=activeSide22(fixture),other=fixture.pair.find(n=>n!==team);
+  const own=Math.max(.09,Math.min(.63,.28+(strength22()+clubReputation22(team)-clubReputation22(other))/100+(s.style==='Ofensivo'?.07:0)));
+  const against=.28+(s.style==='Defensivo'?-.06:s.style==='Ofensivo'?.04:0);
+  const score=p=>Array.from({length:5},()=>+(Math.random()<p)).reduce((a,b)=>a+b,0);
+  const a=score(own),b=score(against),g=slot<3?Math.min(a,score(s.pos==='Atacante'?.18:.08)):0;
+  const ass=slot<3?Math.min(a-g,score(s.pos==='Meia'?.18:.08)):0;
+  s.prep22=Math.max(0,(s.prep22||0)-2);
+  finish(a,b,g,ass);
+}
+offer=function(){
+  if(slot<3&&!window22())return msg('A próxima janela de transferências ainda está fechada.');
+  const list=playableClubs22.filter(n=>n!==s.club);
+  const club=list[Math.floor(Math.random()*list.length)];
+  s.offer={club,salary:s.salary+500};
+  msg('Nova proposta recebida.');
+};
+accept=function(){
+  if(!s.offer||!playableClubs22.includes(s.offer.club))return;
+  if(slot<3&&!window22())return msg('Contrato disponível durante a janela.');
+  s.club=s.offer.club;s.salary=s.offer.salary;s.offer=null;
+  if(slot>=3){s.budget=100000;management22();}
+  msg('Contrato assinado.');
+};
+const positionAliases22={
+  gol:'GOL',goleiro:'GOL',gk:'GOL',
+  def:'DEF',defensor:'DEF',zagueiro:'DEF',lateral:'DEF',df:'DEF',
+  mei:'MEI',meia:'MEI',meiocampista:'MEI',volante:'MEI',mf:'MEI',
+  ata:'ATA',atacante:'ATA',ponta:'ATA',fw:'ATA'
+};
+importRoster=async function(input){
+  const file=input.files[0];
+  if(!file)return;
+  try{
+    if(file.size>2_000_000)throw Error();
+    const {clubs}=JSON.parse(await file.text());
+    if(!Array.isArray(clubs)||!clubs.length||clubs.length>1500)throw Error();
+    const updated=Object.assign(Object.create(null),s.rosters||{});
+    for(const c of clubs){
+      const name=typeof c.name==='string'?c.name.trim():'';
+      if(!name||name.length>100||['__proto__','constructor','prototype'].includes(name)||!Array.isArray(c.players)||c.players.length>60)throw Error();
+      updated[name]=c.players.map(p=>{
+        const position=typeof p.position==='string'?positionAliases22[key22(p.position)]:'';
+        const overall=p.overall??62;
+        if(typeof p.name!=='string'||!p.name.trim()||p.name.length>100||!position||!Number.isInteger(p.age)||p.age<15||p.age>80||!Number.isInteger(overall)||overall<1||overall>99)throw Error();
+        return {name:p.name.trim(),position,age:p.age,overall};
+      });
+    }
+    s.rosters=updated;
+    rosterPick22=clubs[0].name.trim();
+    msg('Elencos importados.');
+  }catch{
+    msg('Arquivo inválido. Confira o modelo de elencos incluído no jogo.');
+  }
+};
