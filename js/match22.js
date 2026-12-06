@@ -49,8 +49,9 @@ start=function(fromLive=null){
     players:[],lastTouch:null,previous:null,opponent22:opponent,team22:team,watch:slot>=6,paused:false,
     homeSpeed22:1+Math.max(-.2,Math.min(.26,strength22()/100)),color22:s.founded?.color&&/^#[a-f\d]{6}$/i.test(s.founded.color)?s.founded.color:'#e8e9e6'};
   const full=localStorage.getItem('hf30-field')==='11';
-  const shape=full?shapeFull30(s.formation):shapes22[s.formation]||shapes22['4-3-3'];
-  const styleShift=({Ofensivo:24,Defensivo:-33,'Posse de bola':8})[s.style]||0;
+  const tactic=slot>=6?directorPlan40():s;
+  const shape=full?shapeFull30(tactic.formation):shapes22[tactic.formation]||shapes22['4-3-3'];
+  const styleShift=({Ofensivo:24,Defensivo:-33,'Posse de bola':8})[tactic.style]||0;
   for(let side=0;side<2;side++){
     const setup=side?(full?shapeFull30('4-4-2'):shapes22['4-4-2']):shape;
     setup.forEach(([x,y],i)=>{

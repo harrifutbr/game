@@ -137,6 +137,7 @@ function resultLife30(item,a,b,g,ass,report){
   const rival=item.pair.find(n=>n!==activeSide22(item));
   const recap={day:s.day,club:activeSide22(item),rival,competition:item.def.name,a,b,g,ass,report:report||null};
   d.last=recap;
+  (d.recent40??=[]).push(recap);if(d.recent40.length>10)d.recent40.shift();
   if(g>0||a>b||item.c?.champion){d.album.push({...recap,report:null});if(d.album.length>40)d.album.shift();}
 }
 function recordSeason30(d){
@@ -267,7 +268,7 @@ function clubSponsor30(){
 function promoteYouth30(){
   if(slot<3)return;
   const m=management22(),b=board30();
-  if((m.academy??1)<2||b.youth.length>=2||roster22(s.club).length>=40)return;
+  if(projectLevel32('academy')<2||b.youth.length>=2||roster22(s.club).length>=40)return;
   const seed=rng22(s.club+b.year+':'+b.youth.length),p={
     id:'youth-'+b.year+'-'+b.youth.length,name:['Gabriel Avelar','Mateus Pimenta','Lucas Fontoura','Rafael Vidal'][Math.floor(seed()*4)],
     position:positions22[Math.floor(seed()*positions22.length)],age:17,overall:52+Math.floor(seed()*15),tag:'Base'
@@ -277,11 +278,11 @@ function promoteYouth30(){
   msg('Atleta da base promovido e disponível no elenco.');
 }
 function boardView30(){
-  const b=board30(),m=management22();
+  const b=board30();
   return panel22('Metas e categorias de base',`<p>Meta inicial · ${b.target} pontos nas primeiras ${b.nextReview} partidas</p><progress value="${Math.min(b.points,b.target)}" max="${b.target}" aria-label="Pontos da meta"></progress>
     <p>${b.points} pontos em ${b.played} jogos · ${b.bonus?'Bônus recebido':b.played>=b.nextReview?'Revisão concluída':'Avaliação em andamento'}</p>
     ${slot>=6?`<p>Patrocínio do clube · ${b.sponsor?money(b.sponsor)+'/mês':'Disponível após cinco jogos'}</p>${!b.sponsor&&b.played>=5?action22('Assinar patrocínio do clube','clubSponsor30()'):''}`:''}
-    <p>Promoções da base · ${b.youth.length}/2 na temporada</p>${(m.academy??1)>=2&&b.youth.length<2?action22('Promover atleta da base','promoteYouth30()'):'<p>Desenvolva as categorias de base para promover atletas.</p>'}`);
+    <p>Promoções da base · ${b.youth.length}/2 na temporada</p>${b.youth.length>=2?'<p>Limite atingido. Novas vagas na próxima temporada.</p>':projectLevel32('academy')<2?'<p>Alcance o nível 2 para liberar promoções.</p>':roster22(s.club).length>=40?'<p>Abra uma vaga no elenco para promover.</p>':action22('Promover atleta da base','promoteYouth30()')}`);
 }
 function scoutingView30(){
   const f=peek22();

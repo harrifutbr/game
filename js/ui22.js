@@ -1,4 +1,4 @@
-const flagsAssets30=new Set(['ar', 'at', 'au', 'be', 'bo', 'br', 'ca', 'ch', 'ci', 'cl', 'cm', 'co', 'cr', 'cz', 'de', 'dk', 'dz', 'ec', 'eg', 'es', 'fj', 'fr', 'gb', 'gb-eng', 'gh', 'gr', 'gt', 'hn', 'hr', 'iq', 'ir', 'it', 'jm', 'jp', 'kr', 'ma', 'mx', 'nc', 'ng', 'nl', 'no', 'nz', 'pa', 'pe', 'pl', 'pt', 'py', 'qa', 'sa', 'sb', 'se', 'sn', 'tn', 'tr', 'us', 'uy', 'uz', 've', 'za']);
+const flagsAssets30=new Set(["ad", "ae", "af", "ag", "ai", "al", "am", "ao", "aq", "ar", "arab", "as", "asean", "at", "au", "aw", "ax", "az", "ba", "bb", "bd", "be", "bf", "bg", "bh", "bi", "bj", "bl", "bm", "bn", "bo", "bq", "br", "br-ac", "br-al", "br-am", "br-ap", "br-ba", "br-ce", "br-df", "br-es", "br-go", "br-ma", "br-mg", "br-ms", "br-mt", "br-pa", "br-pb", "br-pe", "br-pi", "br-pr", "br-rj", "br-rn", "br-ro", "br-rr", "br-rs", "br-sc", "br-se", "br-sp", "br-to", "bs", "bt", "bv", "bw", "by", "bz", "ca", "cc", "cd", "cefta", "cf", "cg", "ch", "ci", "ck", "cl", "cm", "cn", "co", "cp", "cr", "cu", "cv", "cw", "cx", "cy", "cz", "de", "dg", "dj", "dk", "dm", "do", "dz", "eac", "ec", "ee", "eg", "eh", "er", "es", "es-ct", "es-ga", "es-pv", "et", "eu", "fi", "fj", "fk", "fm", "fo", "fr", "ga", "gb", "gb-eng", "gb-nir", "gb-sct", "gb-wls", "gd", "ge", "gf", "gg", "gh", "gi", "gl", "gm", "gn", "gp", "gq", "gr", "gs", "gt", "gu", "gw", "gy", "hk", "hm", "hn", "hr", "ht", "hu", "ic", "id", "ie", "il", "im", "in", "io", "iq", "ir", "is", "it", "je", "jm", "jo", "jp", "ke", "kg", "kh", "ki", "km", "kn", "kp", "kr", "kw", "ky", "kz", "la", "lb", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ly", "ma", "mc", "md", "me", "mf", "mg", "mh", "mk", "ml", "mm", "mn", "mo", "mp", "mq", "mr", "ms", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "nc", "ne", "nf", "ng", "ni", "nl", "no", "np", "nr", "nu", "nz", "om", "pa", "pc", "pe", "pf", "pg", "ph", "pk", "pl", "pm", "pn", "pr", "ps", "pt", "pw", "py", "qa", "re", "ro", "rs", "ru", "rw", "sa", "sb", "sc", "sd", "se", "sg", "sh", "sh-ac", "sh-hl", "sh-ta", "si", "sj", "sk", "sl", "sm", "sn", "so", "sr", "ss", "st", "sv", "sx", "sy", "sz", "tc", "td", "tf", "tg", "th", "tj", "tk", "tl", "tm", "tn", "to", "tr", "tt", "tv", "tw", "tz", "ua", "ug", "um", "un", "us", "uy", "uz", "va", "vc", "ve", "vg", "vi", "vn", "vu", "wf", "ws", "xk", "xx", "ye", "yt", "za", "zm", "zw"]);
 // Interface da edição 2.2 e integração com as telas da versão original.
 let homePane22='', homeRole22=-1, sub22='', focus22='', archive22=null;
 const roleNames22=['Jogador','Treinador','Diretor de Futebol'];
@@ -9,7 +9,7 @@ let custom22;
 try{custom22=JSON.parse(localStorage.getItem(editorKey22))||[];}catch{custom22=[];}
 if(!Array.isArray(custom22))custom22=[];
 mode06=i=>roleNames22[Math.floor(i/3)]||roleNames22[0];
-function go22(p){clearTimeout(clock30);if(p==='Vida')phoneApp30='';sub22='';focus22='';notice='';page=p;render();}
+function go22(p){clearTimeout(clock30);if(p==='Classificação')return openTable40();if(p==='Vida')phoneApp30='';sub22='';focus22='';notice='';page=p;render();}
 function setFocus22(id){focus22=id;render();}
 function setSub22(id){sub22=id;focus22='';render();}
 function clubName22(name){
@@ -20,7 +20,12 @@ function clubName22(name){
   const regional=region?'<img class="country-flag30" src="./assets/flags/br-'+region.toLowerCase()+'.svg" alt="'+esc(regions[region])+'">':'';
   const iso=(region?'BR':info[2]||country22[clubLeagues22.get(name)?.[0]?.region])?.toLowerCase();
   const image=iso&&flagsAssets30.has(iso)?'<img class="country-flag30" src="./assets/flags/'+iso+'.svg" alt="'+iso.toUpperCase()+'">':'';
-  return `<span class="club-mark" style="--club-color:hsl(${hue} 60% 34%)">${esc(initials.toUpperCase())}</span><span>${esc(name)}${image}${regional}${region?' <small class="state-flag30">'+esc(region)+'</small>':''}</span>`;
+  const alias=Object.keys(aliasBR22).find(n=>aliasBR22[n]===name&&Object.hasOwn(CRESTS40.crests,key22(n)));
+  const crest=(Object.hasOwn(CRESTS40.crests,key22(name))?CRESTS40.crests[key22(name)]:null)||CRESTS40.crests[key22(alias||'')];
+  const crestFile=key22(name)==='comercialsp'?'comercial-sp.svg':crest?crest+'.png':null;
+  const mark=crestFile?`<img class="club-mark crest40" src="./assets/crests/${crestFile}" alt="" loading="lazy">`:
+    `<span class="club-mark original-mark40" style="--club-color:hsl(${hue} 60% 34%)">${esc(initials.toUpperCase())}</span>`;
+  return `${mark}<span>${esc(name)}${image}${regional}${region?' <small class="state-flag30">'+esc(region)+'</small>':''}</span>`;
 }
 function section22(kicker,title,subtitle=''){
   return `<div class="page-heading"><span class="eyebrow">${esc(kicker)}</span><h1>${esc(title)}</h1>${subtitle?'<p>'+esc(subtitle)+'</p>':''}</div>`;
@@ -76,7 +81,7 @@ function home22(){
   if(homePane22==='slots')return change+section22('Selecione um espaço',roleNames22[homeRole22])+slots22(homeRole22);
   if(homePane22==='settings')return change+section22('Preferências','Configurações')+panel22('Som e controles',`<label class="check"><input type="checkbox" ${localStorage.hfMute==='1'?'':'checked'} onchange="localStorage.hfMute=this.checked?'0':'1'"> Ativar som das partidas</label><p>Use as setas ou WASD para mover. Espaço chuta, X passa e Q alterna jogador no controle de equipe. Os botões aparecem também na tela de jogo.</p>`)+panel22('Backup de carreira','<p>Abra uma carreira e use Ajustes para exportar ou importar o seu arquivo de progresso.</p>');
   return `<section class="cover22">
-    <div class="cover-body"><span class="eyebrow">Harri Fut 3.0</span><h1>O futebol<br>é seu<span>.</span></h1><p>Jogador, Treinador e Diretor de Futebol</p><div class="actions">${action22('Nova carreira',"document.getElementById('roles22').scrollIntoView({behavior:'smooth'})",'primary')}${slots[last]?action22('Continuar','choose('+last+')'):''}</div></div>
+    <div class="cover-body"><span class="eyebrow">Harri Fut 4.0</span><h1>O futebol<br>é seu<span>.</span></h1><p>Jogador, Treinador e Diretor de Futebol</p><div class="actions">${action22('Nova carreira',"document.getElementById('roles22').scrollIntoView({behavior:'smooth'})",'primary')}${slots[last]?action22('Continuar','choose('+last+')'):''}</div></div>
     </section><section id="roles22" class="home-section">${section22('Carreira','Escolha como jogar')}
     <div class="role-grid">${roleNames22.map((r,i)=>`<button class="role-card role-${i}" onclick="setHome22('slots',${i})"><span class="role-number" aria-hidden="true">${['10','4-3-3','HF'][i]}</span><strong>${r}</strong><small>${descriptions22[i]}</small><span class="role-link">Abrir carreira ›</span></button>`).join('')}</div>
     <div class="actions menu-actions">${action22('Minhas carreiras ('+slots.filter(Boolean).length+')',"setHome22('saves')")}${action22('Modo Editor',"setHome22('editor')")}${action22('Configurações',"setHome22('settings')")}</div>
@@ -127,6 +132,7 @@ removeSlot=function(i){try{legacyRemove22(i);}catch{alert('Não foi possível at
 function toHome22(){clearTimeout(clock30);live30=null;save();homePane22='';s=null;render();}
 function renderNav22(){
   const pages=navGroups22.slice();
+  pages.splice(2,0,'Classificação','Calendário');pages.push('Pesquisar');
   pages.splice(4,0,...(slot>=3?['Gestão']:['Vida']));
   if(slot>=3)pages.splice(5,0,'Mercado');
   $('nav').innerHTML=pages.map(n=>`<button data-page="${n}" ${page===n?'aria-current="page"':''} onclick="go22(this.dataset.page)">${n==='Vida'?'Celular':n}</button>`).join('');
@@ -173,7 +179,7 @@ function notices22(){
 function dashboard22(){
   const stats=totals06();
   return `<div class="dashboard-lead"><div>${section22(mode06(slot)+' · '+date(),s.name)}<div class="identity-club">${clubName22(s.club)}</div></div><div class="quick-stats"><div><small>${slot<3?'Overall':'Orçamento'}</small><strong>${slot<3?s.overall:money(s.budget??100000)}</strong></div><div><small>Partidas</small><strong>${stats.games}</strong></div><div><small>${slot<3?'Energia':'Reputação'}</small><strong>${slot<3?s.energy+'%':s.reputation??20}</strong></div></div></div>
-    <div class="dash-layout"><div>${fixtureBox22()}${panel22('Calendário',`<div class="actions">${action22('+1 dia','advance(1)')}${action22('+1 semana','advance(7)')}${action22('Próximo mês',"advance('month')")}${action22('Próxima partida',"advance('match')")}</div>`)}${slot<3?panel22('Preparação',`<div class="actions">${select22(['Finalização','Passe','Defesa','Resistência'].map(f=>[f,f]),life30().focus,'life30().focus=this.value;save()')}${action22('Treinar','train()')}${action22('Descansar','rest()')}${s.challenge30?.day===s.day?['esquerda','centro','direita'].map(n=>action22(n,"aim30('"+n+"')")).join(''):action22('Desafio rápido','challenge30()')}</div>`):''}</div><aside>${panel22('Notificações e pendências',notices22())}</aside></div>`;
+    <div class="dash-layout"><div>${fixtureBox22()}${panel22('Próximos jogos',fixtureTable40(fixtures40().future.slice(0,5))+action22('Calendário completo',"go22('Calendário')"))}${slot>=3&&slot<6?'<div class="actions">'+action22('Editar escalação',"go22('Escalação')",'primary')+'</div>':''}${panel22('Calendário',`<div class="actions">${action22('+1 dia','advance(1)')}${action22('+1 semana','advance(7)')}${action22('Próximo mês',"advance('month')")}${action22('Próxima partida',"advance('match')")}</div>`)}${slot<3?panel22('Preparação',`<div class="actions">${select22(['Finalização','Passe','Defesa','Resistência'].map(f=>[f,f]),life30().focus,'life30().focus=this.value;save()')}${action22('Treinar','train()')}${action22('Descansar','rest()')}${s.challenge30?.day===s.day?['esquerda','centro','direita'].map(n=>action22(n,"aim30('"+n+"')")).join(''):action22('Desafio rápido','challenge30()')}</div>`):''}</div><aside>${panel22('Notificações e pendências',notices22())}</aside></div>`;
 }
 function historyRows22(id){
   return state22().history.filter(r=>r.id===id).slice().reverse().map(r=>[r.year,esc(r.winner)]);
@@ -181,9 +187,9 @@ function historyRows22(id){
 function leaguesView22(){
   const d=state22();
   const categories=['Estaduais','Ligas nacionais','Copas estaduais','Copas nacionais','Copas regionais','Continentais','Mundiais','Seleções','Arquivo histórico','Catálogo de ligas'];
-  const heading=section22('Temporada '+d.year,'Central de competições','Agenda e resultados da carreira. Os formatos simulados estão descritos no README.');
-  const back=action22('‹ Voltar',focus22?"setFocus22('')":"setSub22('')");
-  if(!sub22)return heading+grid22(categories.map(x=>item22(x,'Consultar','setSub22',x)));
+  const heading=section22('Temporada '+d.year,'Competições');
+  const back=action22('‹ Voltar',"setSub22('')");
+  if(!sub22)return heading+competitionHome31(categories);
   if(sub22==='Arquivo histórico')return back+heading+archiveView22();
   if(sub22==='Catálogo de ligas'){
     const entries=Object.entries(HF_DATA.registry).sort(([a],[b])=>a.localeCompare(b));
@@ -200,7 +206,7 @@ function leaguesView22(){
     const current=d.results[l.id]?.length||0;
     const sequence=dates.slice(Math.max(0,current-2),current+5);
     return back+section22(sub22,l.name,(l.yearRef?'Base de participantes '+l.yearRef+' · ':'')+current+' / '+dates.length+' rodadas')+
-      panel22('Classificação',table22(['Pos.','Clube','J','V','GP','GC','SG','Pts'],standings22(l,d).map((r,i)=>[i+1,clubName22(r.name),r.j,r.w,r.gf,r.ga,r.gf-r.ga,r.p])))+
+      favoriteButton40(l.id)+standingsTable40(l,d)+leadersPanel40(l,d)+
       panel22('Rodadas',sequence.map(item=>`<details ${item.round===current?'open':''}><summary>Rodada ${item.round+1} · ${dateLabel22(d.rescheduled?.[l.id+':'+item.round]??item.day)}</summary>${table22(['Mandante','Placar','Visitante'],item.pairs.map(([a,b],i)=>[esc(a),d.results[l.id]?.[item.round]?.[i]?.join(' × ')||'×',esc(b)]))}</details>`).join(''))+
       panel22('Campeões',table22(['Ano','Campeão'],historyRows22(l.id)));
   }
@@ -208,9 +214,10 @@ function leaguesView22(){
   if(!def)return back+heading;
   const cup=cupAt22(def,d),pool=cup?.seed||((def.every>1&&(d.year-2029)%def.every!==0)?[]:def.pool(d));
   return back+section22(def.category,def.name,(def.groups?'Grupos e mata-mata':def.legs===2?'Mata-mata de ida e volta':'Mata-mata em jogo único')+' · simulação')+
+    favoriteButton40(def.id)+(def.id==='state:SP'?paulPanel40():'')+leadersPanel40(def,d)+
     panel22(cup?.champion?'Campeão':'Participantes',cup?.champion?esc(cup.champion):pool.length?pool.map(esc).join(' · '):'Sem participantes definidos nesta temporada.')+
     (cup?.groups?.length?panel22('Classificação dos grupos',grid22(cupTables22(cup).map((rows,i)=>`<div><h3>Grupo ${String.fromCharCode(65+i)}</h3>${table22(['Equipe','J','SG','Pts'],rows.map(r=>[esc(r.name),r.j,r.gf-r.ga,r.p]))}</div>`))):'')+
-    panel22('Fases',cup?.rounds.length?cup.rounds.map((r,i)=>`<details ${i===cup.rounds.length-1?'open':''}><summary>${r.group?'Grupos · Rodada '+(i+1):def.legs===2?'Fase '+(Math.floor(i/2)+1)+' · '+(i%2?'Volta':'Ida'):'Fase '+(i+1-(cup.groups?.length?3:0))} · ${dateLabel22(r.day)}</summary>${table22(['Mandante','Placar','Visitante','Classificado'],r.pairs.map(([a,b],j)=>[esc(a),r.result[j].join(' × '),esc(b),esc(r.winners[j]||'—')]))}</details>`).join(''):'<p>Aguardando o início.</p>')+
+    panel22('Fases',cup?.rounds.length?cup.rounds.map((r,i)=>`<details ${i===cup.rounds.length-1?'open':''}><summary>${r.preliminary?'Fase preliminar':r.group?'Grupos · Rodada '+(i+1-(cup.pre40?1:0)):def.legs===2?'Fase '+(Math.floor(i/2)+1)+' · '+(i%2?'Volta':'Ida'):'Fase '+(i+1-(cup.groups?.length?3:0)-(cup.pre40?1:0))} · ${dateLabel22(r.day)}</summary>${table22(['Mandante','Placar','Visitante','Classificado'],r.pairs.map(([a,b],j)=>[esc(a),r.result[j].join(' × '),esc(b),esc(r.winners[j]||'—')]))}</details>`).join(''):'<p>Aguardando o início.</p>')+
     panel22('Campeões',table22(['Ano','Campeão'],historyRows22(def.id)));
 }
 function archiveView22(){
@@ -235,9 +242,9 @@ function managementView22(){
   const identity=s.founded?[s.founded.city,s.founded.stadium]:metadata.slice(0,2);
   return section22(mode06(slot),s.club,identity.filter(Boolean).join(' · '))+
     panel22('Orçamento',`<div class="big-value">${money(s.budget??100000)}</div>${action22('Abrir mercado',"go22('Mercado')")}`)+
-    (director?'':panel22('Comissão técnica',`<div class="fields"><label>Formação${select22(formations22.map(n=>[n,n]),s.formation,"changeTactic22('formation',this.value)")}</label><label>Estilo${select22(tactics22.map(n=>[n,n]),s.style,"changeTactic22('style',this.value)")}</label>${action22('Treinar equipe','training22()','primary')}</div><p>Preparação: ${s.prep22||0}/12</p>`+
-      table22(['Camisa','Titular','OVR'],lineup22().map((p,i)=>[i+1,select22(roster22(s.club).map(x=>[x.id,x.position+' · '+x.name]),p.id,'replace22('+i+',this.value)'),p.overall]))))+
-    panel22(director?'Projetos do clube':'Solicitações de investimento',grid22(Object.entries(projects22).map(([id,p])=>item22(p.label,`Nível ${m[id]??1} · ${money(p.cost)} · ${director?'Investir':'Solicitar'}`,'invest22',id)))+
+    (director?'':panel22('Comissão técnica',action22('Treinar equipe','training22()','primary')+`<p>Preparação: ${s.prep22||0}/12</p>`))+
+    clubCoachPanel40()+lineupPanel31()+
+    panel22(director?'Projetos do clube':'Solicitações de investimento',projectCards32(director)+
       (!director?table22(['Solicitação','Data','Situação'],m.requests.slice(-12).reverse().map(r=>[esc(projects22[r.id].label),dateLabel22(r.day),r.pending?'Em análise':r.approved?'Aprovada':'Recusada'])):''))+
     boardView30()+panel22('Movimentações',table22(['Data','Operação','Valor'],m.transactions.slice(-30).reverse().map(x=>[esc(x.date),esc(x.text),money(x.amount)])));
 }
@@ -297,13 +304,18 @@ render=function(){
   let html;
   switch(page){
     case 'Início':html=dashboard22();break;
-    case 'Partida':html=section22('Central de jogo','Partida')+fixtureBox22(true)+scoutingView30()+agendaView22()+controls22();break;
+    case 'Partida':html=section22('Central de jogo','Partida')+fixtureBox22(true)+lineupPanel31()+scoutingView30()+agendaView22()+controls22();break;
+    case 'Escalação':html=section22(mode06(slot),s.club)+lineupPanel31()+action22('Voltar ao início',"go22('Início')");break;
     case 'Campeonatos':html=leaguesView22();break;
+    case 'Calendário':html=scheduleView40();break;
+    case 'Pesquisar':html=directory40();break;
     case 'Gestão':html=managementView22();break;
     case 'Mercado':html=marketView22();break;
+    case 'Técnicos':html=slot>=6?coachMarket40():marketView22();break;
     case 'Elencos':html=rostersView22();break;
     case 'Carreira':html=careerView22();break;
-    case 'Estatísticas':html=statisticsView22();break;
+    case 'Estatísticas':html=action22('Recordes da carreira',"go22('Recordes')")+statisticsView22();break;
+    case 'Recordes':html=recordsPage40();break;
     case 'Imprensa':renderPress20();html=$('app').innerHTML;break;
     case 'Vida':html=phoneView30();break;
     case 'Ao vivo':paintLive30();queueLive30();return;
@@ -317,7 +329,7 @@ render=function(){
 go=go22;
 
 exportSave=function(){
-  const file=new Blob([JSON.stringify({format:'harri-fut-3.0',role:mode06(slot),career:s})],{type:'application/json'});
+  const file=new Blob([JSON.stringify({format:'harri-fut-4.0',role:mode06(slot),career:s})],{type:'application/json'});
   const url=URL.createObjectURL(file), link=document.createElement('a');
   link.href=url;link.download='harri-fut-carreira.json';link.click();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
@@ -329,7 +341,7 @@ importSave=async function(input){
   try{
     if(file.size>4_000_000)throw Error('Arquivo de carreira grande demais.');
     const raw=JSON.parse(await file.text());
-    const wrapped=['harri-fut-2.2','harri-fut-3.0'].includes(raw?.format);
+    const wrapped=['harri-fut-2.2','harri-fut-3.0','harri-fut-4.0'].includes(raw?.format);
     const career=wrapped?raw.career:raw;
     if(wrapped&&raw.role!==mode06(slot))throw Error('Abra um espaço do modo '+raw.role+' para restaurar esta carreira.');
     if(!career||!['name','club'].every(k=>typeof career[k]==='string'&&career[k].trim())||

@@ -6,11 +6,11 @@ function clubInfo22(club){
   const match=Object.keys(aliasBR22).find(name=>aliasBR22[name]===club&&HF_DATA.metadata[key22(name)]);
   return HF_DATA.metadata[key22(club)]||HF_DATA.metadata[key22(match||'')]||['','','','',''];
 }
-function roster22(club){
+function roster22(club,historical=false){
   const management=management22();
   const current=club===s.club, key=key22(club);
   const imported=Object.hasOwn(s.rosters||{},club)?s.rosters[club]:[];
-  const list=imported.map((p,i)=>({...p,id:'i-'+key+'-'+i,overall:p.overall||62,tag:'Importado'}));
+  const list=(historical?[]:imported).map((p,i)=>({...p,id:'i-'+key+'-'+i,overall:p.overall||62,tag:'Importado'}));
   const random=rng22(club);
   const first=['Gabriel','Lucas','Rafael','Mateus','André','Daniel','Bruno','Felipe','Caio','João','Pedro','Vitor','Yuri','Léo','Nicolas','Leonardo','Enzo','Henry','Samuel','Gustavo'];
   const last=['Ferraz','Monteiro','Valença','Lopes','Moura','Campos','Vieira','Alves','Rocha','Costa','Dias','Pires','Bastos','Mendes','Freitas','Amaral','Matos','Pereira','Neves','Reis'];
@@ -19,6 +19,7 @@ function roster22(club){
   for(let i=0;list.length<23;i++){
     list.push({id:'g-'+key+'-'+i,name:pick(first)+' '+pick(last),position:positions22[i<3?0:i<10?1:i<17?2:3],age:17+Math.floor(random()*19),overall:basis+Math.floor(random()*24),tag:'Fictício'});
   }
+  if(historical)return list;
   return list.filter(p=>!management.departures.includes(p.id)).concat(current?management.signings:[]);
 }
 function management22(){
@@ -40,20 +41,28 @@ function budgetChange22(amount,description){
   s.budget=(s.budget??100000)+amount;
   log22(description,amount);
 }
-function baseLineup22(){
-  const r=roster22(s.club);
-  const formation=(formations22.includes(s.formation)?s.formation:formations22[0]).split('-').map(Number);
-  const quota=[1,formation[0],formation.slice(1,-1).reduce((a,b)=>a+b,0),formation.at(-1)];
-  const preferred=positions22.flatMap((p,i)=>r.filter(x=>x.position===p).sort((a,b)=>b.overall-a.overall).slice(0,quota[i]));
-  return preferred.concat(r.filter(p=>!preferred.includes(p))).slice(0,11).map(p=>p.id);
-}
 function lineup22(){
+  if(slot>=6)return directorXI40();
   const d=management22(), roster=roster22(s.club);
-  const valid=d.lineup.filter(id=>roster.some(p=>p.id===id));
-  return unique22(valid.concat(baseLineup22())).slice(0,11).map(id=>roster.find(p=>p.id===id)).filter(Boolean);
+  const lookup=new Map(roster.map(p=>[p.id,p])), used=new Set();
+  const expected=plannedPositions31();
+  const ranked=roster.slice().sort((a,b)=>b.overall-a.overall);
+  const planned=expected.map((pos,i)=>{
+    const p=lookup.get(d.lineup[i]);
+    if(!p||p.position!==pos||used.has(p.id))return null;
+    used.add(p.id);return p;
+  });
+  const take=pos=>{
+    const p=ranked.find(p=>p.position===pos&&!used.has(p.id));
+    if(p)used.add(p.id);
+    return p;
+  };
+  return planned.map((p,i)=>p||take(expected[i])).map(p=>p||take(ranked.find(p=>!used.has(p.id))?.position)).filter(Boolean);
 }
 function replace22(i,id){
   if(slot<3||slot>=6)return;
+  const player=roster22(s.club).find(p=>p.id===id);
+  if(!player||player.position!==plannedPositions31()[i])return;
   const list=lineup22().map(p=>p.id);
   const existing=list.indexOf(id);
   if(existing>=0)list[existing]=list[i];
@@ -81,9 +90,15 @@ const projects22={
   scouting:{label:'Observação de atletas',cost:8000},
   academy:{label:'Categorias de base',cost:12000}
 };
+const maxProject32=5;
+function projectLevel32(id){
+  return Math.min(maxProject32,Math.max(1,Math.trunc(Number(management22()[id])||1)));
+}
 function invest22(id){
   if(slot<3||!Object.hasOwn(projects22,id))return;
   const p=projects22[id],m=management22();
+  const level=projectLevel32(id);
+  if(level>=maxProject32)return msg(p.label+' já está no nível máximo.');
   if(slot<6){
     if(m.requests.some(x=>x.id===id&&x.pending))return msg('Já existe uma solicitação em análise.');
     m.requests.push({id,pending:true,day:s.day});
@@ -91,8 +106,8 @@ function invest22(id){
   }
   if((s.budget??100000)<p.cost)return msg('Orçamento insuficiente.');
   budgetChange22(-p.cost,'Investimento · '+p.label);
-  m[id]=(m[id]??1)+1;
-  msg('Investimento realizado.');
+  m[id]=level+1;
+  msg(p.label+' · nível '+m[id]+'/5 · '+projectEffect32(id,m[id])+'.');
 }
 function processRequests22(){
   const m=s.management22;
@@ -100,10 +115,10 @@ function processRequests22(){
   for(const r of m.requests.filter(x=>x.pending&&s.day-x.day>=3)){
     const p=projects22[r.id];
     r.pending=false;
-    r.approved=(s.budget??100000)>=p.cost*2;
+    r.approved=projectLevel32(r.id)<maxProject32&&(s.budget??100000)>=p.cost*2;
     if(r.approved){
       budgetChange22(-p.cost,'Solicitação aprovada · '+p.label);
-      m[r.id]=(m[r.id]??1)+1;
+      m[r.id]=projectLevel32(r.id)+1;
     }
     s.news.push('Diretoria '+(r.approved?'aprovou':'recusou')+' o pedido de investimento em '+p.label+'.');
   }
@@ -120,13 +135,13 @@ function marketPool22(){
     const p=list[Math.floor(rng()*list.length)];
     if(!p||results.some(x=>x.id===p.id)||roster22(s.club).some(x=>x.id===p.id))continue;
     results.push({...p,club,cost:Math.round((4000+p.overall*p.overall*3-(p.age-20)*180)/100)*100});
-    if(results.length>=Math.min(24,12+((management22().scouting||1)-1)*3))break;
+    if(results.length>=12+(projectLevel32('scouting')-1)*3)break;
   }
   return results;
 }
 function sign22(id){
   if(slot<3||!window22())return msg('O mercado está fechado.');
-  const m=management22(), player=marketPool22().find(p=>p.id===id);
+  const m=management22(), player=findOffer40(id);
   if(!player||roster22(s.club).length>=40)return msg('A contratação está indisponível.');
   if((s.budget??100000)<player.cost)return msg('Orçamento insuficiente.');
   m.departures.push(player.id);m.signings.push(player);
@@ -147,9 +162,9 @@ function sellPlayer22(id){
 const clubReputation22 = n => clubLeagues22.get(n)?.some(l=>l.level===0&&!regions[l.region])?5:0;
 function strength22(){
   if(slot<3)return (s.overall-60)*.26-(100-s.energy)*.12;
-  const roster=slot<6?lineup22():roster22(s.club);
+  const roster=lineup22();
   const level=roster.reduce((n,p)=>n+p.overall,0)/Math.max(1,roster.length);
-  return (level-60)*.85+(s.prep22||0)*.55+((management22().facility||1)-1)*1.4;
+  return (level-60)*.85+(slot>=6?(headCoach40().coach.rating-60)*.22:0)+(s.prep22||0)*.55+(projectLevel32('facility')-1)*1.4;
 }
 simulate06=function(){
   if(typeof live30!=='undefined'){clearTimeout(clock30);live30=null;}
