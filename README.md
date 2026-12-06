@@ -1,10 +1,29 @@
-# Harri Fut 4.0
+# Harri Fut 4.4
 
 Jogo de carreira para navegador nos modos **Jogador**, **Treinador** e **Diretor de Futebol**. Esta edição parte dos arquivos do jogo original e mantém o motor original com suas carreiras locais e amplia o modo de acompanhar partidas, a gestão e a vida pessoal. A apresentação e o ciclo das partidas 2D usam Phaser 3.90, incluído no pacote.
 
 ## Atualizar uma instalação existente
 
 Este pacote cumulativo pode ser aplicado sobre o Harri Fut 3.0, 3.1 ou 3.2. Extraia e substitua os arquivos nos mesmos caminhos no repositório. O pacote omite `config.js` para preservar a configuração do seu Supabase. As carreiras já existentes permanecem no armazenamento do navegador.
+
+## Harri Fut 4.4
+
+- Placar compacto e fixo, minicampo com nomes, destaques separados para gol, cartões e cobranças; mapa de chutes, pausas selecionáveis, acréscimos, placar de agregado e disputa narrada de pênaltis. O pós-jogo abre nos destaques e oferece estatísticas e narração completa em abas.
+- Os gols e cartões com registro nominal na simulação entram nas estatísticas da competição. O jogo ainda reconstrói estatísticas em partidas sem eventos nominais. A disciplina entre partidas, as bolas paradas completas e a arbitragem do modo 2D têm cobertura parcial.
+- Os convites de carreira consideram nível, desempenho, acessos, títulos e reputação. O clube interessado precisa estar em patamar compatível. Convites antigos podem ser substituídos ao procurar uma proposta nova.
+- Elencos de referência de 241 clubes no arquivo de dados, com 6.979 nomes na fonte antes dos cortes posicionais do jogo. OVR é simulado. O Comercial-SP tem três nomes confirmados na referência de 22/11/2026. O jogo completa lacunas com atletas fictícios identificados. As referências são recortes de fontes públicas, sem atualização ao vivo. A cobertura de todos os clubes e os vínculos 2027 ainda é parcial.
+
+## Harri Fut 4.3
+
+- **Copa Paulista** usa as inscrições e o formato da referência FPF 2026: 16 inscritos, quatro grupos com ida e volta, líderes nas quartas, segundos e terceiros no play-in e mata-mata em dois jogos. A lista-base traz o Comercial-SP e os clubes da edição consultada. Quando uma equipe do modelo deixa de ser elegível no save, o jogo procura substituta na classificação estadual disponível.
+- **Copa Rio** usa a referência FERJ 2026: 24 inscritos, 16 na primeira fase, oito entrando nas oitavas, ida e volta e disputa de terceiro lugar. Os três primeiros disputam as indicações a Copa do Brasil, Série D e Copa Sul-Sudeste.
+- As datas, chaves e adaptações nas temporadas futuras são simuladas. Critérios administrativos, licenciamento, regulamento futuro, disciplina oficial e algumas regras de mando e repasse ainda não são reproduzidos integralmente. Edições com partidas já disputadas preservam o formato do save.
+
+## Harri Fut 4.1 (histórico)
+
+- **Venda imediata** gera até três ofertas de clubes na hora. Escolha o comprador para creditar o orçamento e transferir o atleta. Os anúncios antigos mostram propostas ao reabrir a caixa. Nesta edição, vendas rápidas podem ser concluídas fora da janela. Compras ainda seguem a janela.
+- **Copa Paulista** seleciona até oito clubes de cada divisão A1–A4 por classificação, com repasse e exclusão dos rebaixados da A4. Na simulação, equipes das Séries A e B nacionais cedem a vaga. Uma edição já iniciada preserva os participantes do save. Antes do torneio, a lista é uma projeção baseada na tabela atual.
+- **Ao vivo** distribui o campo e a narração lado a lado no computador. O campo exibe marcadores táticos e estado do lance. No celular, a leitura continua vertical.
 
 ## Harri Fut 4.0
 
@@ -18,11 +37,11 @@ Este pacote cumulativo pode ser aplicado sobre o Harri Fut 3.0, 3.1 ou 3.2. Extr
 
 ### Cobertura e limites
 
-O catálogo combina as bases fornecidas pelo usuário. A cobertura de clubes, divisões, competições e regulamentos oficiais do mundo continua parcial. Os estaduais A1–A4 partem do recorte parcial de 2027. A Copa Paulista usa um modelo de classificação inspirado na FPF, com participantes e critérios simplificados. O regulamento nacional completo, o formato oficial completo da Série D e todos os repasses possíveis da Copa do Brasil e das competições continentais estão pendentes.
+O catálogo combina as bases fornecidas pelo usuário. A cobertura de clubes, divisões, competições e regulamentos oficiais do mundo continua parcial. Os estaduais A1–A4 partem do recorte parcial de 2027. As duas copas usam os regulamentos oficiais de 2026 como referência, com inscrições e regras simuladas conforme os limites acima. O regulamento nacional completo, o formato oficial completo da Série D e todos os repasses possíveis da Copa do Brasil e das competições continentais estão pendentes.
 
 Há 215 arquivos de escudo local e 298 arquivos SVG de bandeiras, incluindo as 27 unidades federativas brasileiras. Os clubes sem escudo correspondente usam brasão tipográfico. Os arquivos e referências de escudos ficam em `data/crests40.js`. Os escudos coletados da ESPN e do Wikimedia Commons identificam os clubes e são separados da arte original do jogo. Consulte os créditos e a origem em `licenses/creditos-4.0.md`. Os símbolos oficiais de todos os clubes e torneios ainda estão pendentes.
 
-Os elencos e técnicos de cobertura incompleta são simulados. As estatísticas nominais das partidas sem súmula são reconstruídas de modo determinístico a partir dos placares do save. O jogo preserva os gols e as assistências registrados do jogador nas novas partidas. A base real global de carreiras, os cartões e as defesas de súmula oficial, os empréstimos, uniformes oficiais, editor de regulamentos e modo mundial completo continuam pendentes.
+Elencos e técnicos têm referências reais onde disponíveis e preenchimento simulado onde necessário. As estatísticas nominais das partidas sem súmula são reconstruídas de modo determinístico a partir dos placares do save. O jogo preserva os gols e as assistências registrados do jogador nas novas partidas. A base real global de carreiras, os cartões e as defesas de súmula oficial, os empréstimos, uniformes oficiais, editor de regulamentos e modo mundial completo continuam pendentes.
 
 ## Publicar no GitHub Pages
 
