@@ -1,4 +1,4 @@
-const CACHE='harri-fut-4.4.0';
+const CACHE='harri-fut-4.4-tm1';
 const FILES=['./','./index.html','./css/style.css','./css/edition22.css','./css/edition30.css','./config.js','./manifest.json',
   './js/game.js','./js/upgrade.js','./js/competitions.js','./js/world.js','./js/interface.js',
   './data/base.js','./data/crests40.js','./data/squads44.js','./data/historico.json','./modelo-elencos.json','./js/season22.js','./js/management22.js','./js/ui22.js','./js/match22.js','./js/life30.js','./js/live30.js','./js/phone30.js','./js/club31.js','./js/season40.js','./js/coach40.js','./js/market40.js','./js/pitch40.js','./js/broadcast44.js','./js/cloud30.js','./vendor/phaser.min.js',
