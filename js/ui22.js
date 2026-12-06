@@ -268,7 +268,7 @@ function rostersView22(){
   const info=clubInfo22(rosterPick22);
   return section22('Dados esportivos','Central de elencos','Os atletas gerados pelo jogo são fictícios. Você pode importar o seu próprio elenco.')+
     panel22('Pesquisar clube',`<div class="fields"><label>Nome<input type="search" oninput="filterRoster22(this.value)"></label><label>Clube<select id="rosterPick22" onchange="rosterPick22=this.value;render()"></select></label><label>Importar elenco JSON<input type="file" accept="application/json,.json" onchange="importRoster(this)"></label></div><p><a href="./modelo-elencos.json" download>Baixar modelo JSON</a></p>`)+
-    panel22(rosterPick22,`<p>${esc(info.filter(Boolean).join(' · '))}</p>`+
+    panel22(rosterPick22,`<p><strong>OVR inicial estimado: ${clubOverall45(rosterPick22)}</strong> · ${esc(info.filter(Boolean).join(' · '))}</p>`+
       table22(['Jogador','Posição','Idade','OVR','Origem'],roster22(rosterPick22).map(p=>[esc(p.name),esc(p.position),p.age,p.overall,esc(p.tag)])));
 }
 function careerView22(){

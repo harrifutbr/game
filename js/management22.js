@@ -17,14 +17,14 @@ function roster22(club,historical=false){
   const first=['Gabriel','Lucas','Rafael','Mateus','André','Daniel','Bruno','Felipe','Caio','João','Pedro','Vitor','Yuri','Léo','Nicolas','Leonardo','Enzo','Henry','Samuel','Gustavo'];
   const last=['Ferraz','Monteiro','Valença','Lopes','Moura','Campos','Vieira','Alves','Rocha','Costa','Dias','Pires','Bastos','Mendes','Freitas','Amaral','Matos','Pereira','Neves','Reis'];
   const pick=a=>a[Math.floor(random()*a.length)];
-  const basis=clubLeagues22.get(club)?.some(l=>l.level===0&&!regions[l.region])?55:47;
+  const basis=clubBase45(club)-12;
   const counts=positions22.map(pos=>list.filter(p=>p.position===pos).length);
   const quota=[3,7,7,6];
   for(let i=0;list.length<23;i++){
     const idx=counts.findIndex((n,k)=>n<quota[k]);
     if(idx<0)break;
     counts[idx]++;
-    list.push({id:'g-'+key+'-'+i,name:pick(first)+' '+pick(last),position:positions22[idx],age:17+Math.floor(random()*19),overall:basis+Math.floor(random()*24),tag:'Fictício'});
+    list.push({id:'g-'+key+'-'+i,name:pick(first)+' '+pick(last),position:positions22[idx],age:17+Math.floor(random()*19),overall:Math.max(15,Math.min(94,basis+Math.floor(random()*15))),tag:'Fictício'});
   }
   if(historical)return list;
   return list.filter(p=>!management.departures.includes(p.id)).concat(current?management.signings:[],(s.soldTo41||[]).filter(x=>x.club===club).map(x=>x.player));
@@ -166,7 +166,7 @@ function sellPlayer22(id){
   budgetChange22(Math.round(p.overall*p.overall*2/100)*100,'Venda · '+p.name);
   msg('Venda concluída.');
 }
-const clubReputation22 = n => clubLeagues22.get(n)?.some(l=>l.level===0&&!regions[l.region])?5:0;
+const clubReputation22 = n => (clubOverall45(n)-60)*0.55;
 function strength22(){
   if(slot<3)return (s.overall-60)*.26-(100-s.energy)*.12;
   const roster=lineup22();
@@ -271,11 +271,27 @@ function realSquad44(club){
   const id=known||SQUADS44.lookup[key22(alternate||'')];
   return id?SQUADS44.clubs[id]:null;
 }
+// OVR estimado para o jogo, não notas oficiais EA.
+function clubBase45(club){
+  const bands={BR:[73,63,53,44],SP:[58,49,42,35,29],Inglaterra:[82,72,62,54,46,39],Espanha:[81,70,59,49,41],Alemanha:[80,70,60,49],Itália:[80,69,58,47],França:[77,66,56,46],Portugal:[73,61,51,42],Argentina:[70,58,48,39]};
+  const levels=clubLeagues22.get(club)||[];
+  const base=Math.max(30,...levels.map(l=>bands[l.region]?.[l.level]??Math.max(25,(Object.hasOwn(regions,l.region)?48:67)-l.level*9)));
+  return Math.max(20,Math.min(90,base+Math.round((rng22('club45:'+club)()-.5)*12)));
+}
 function sourcePlayers44(source,club){
   if(!source)return [];
-  const basis=clubLeagues22.get(club)?.some(l=>l.level===0&&!Object.hasOwn(regions,l.region))?66:54;
-  const slots=[4,10,10,8];
-  return positions22.flatMap((pos,i)=>source.players.filter(p=>p[2]===pos).slice(0,slots[i])).map(([id,name,position,age])=>({
-    id:'r-'+id,name,position,age,overall:basis+Math.floor(rng22(id)()*17),tag:'Nome real · OVR simulado'
-  }));
+  const base=clubBase45(club), seen=new Set();
+  return source.players.filter(p=>!seen.has(p[0])&&seen.add(p[0])).map(([id,name,position,age,reviewed,details])=>{
+    const ageAdj=age<21?-4:age>34?-3:0;
+    const overall=Number.isInteger(reviewed)?reviewed:Math.max(15,Math.min(94,base+ageAdj+Math.round((rng22('ovr45:'+id)()-.5)*18)));
+    return {id:'r-'+id,name,position,age,overall,...(details||{}),tag:details?'Nome real · OVR HF estimado TM':Number.isInteger(reviewed)?'Nome real · OVR HF revisado':'Nome real · OVR estimado'};
+  });
+}
+const clubOverallCache45=new Map();
+function clubOverall45(club){
+  if(clubOverallCache45.has(club))return clubOverallCache45.get(club);
+  const players=sourcePlayers44(realSquad44(club),club).sort((a,b)=>b.overall-a.overall).slice(0,11);
+  const base=clubBase45(club);
+  const result=players.length?Math.round((players.reduce((n,p)=>n+p.overall,0)+Math.max(0,11-players.length)*base)/11):base;
+  clubOverallCache45.set(club,result);return result;
 }

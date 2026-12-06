@@ -285,8 +285,8 @@ function cupTables22(cup){
 }
 function scoreCPU22(d,item,a,b,i){
   const rnd=rng22([d.seed,d.year,item.def.id,item.round,i].join(':'));
-  const weight=n=>clubLeagues22.get(n)?.some(l=>l.level===0&&!regions[l.region])?0.3:0;
-  return [a,b].map((n,k)=>{let goals=0;const chance=.25+weight(n)/4+(k===0?.04:0);for(let j=0;j<5;j++)goals+=+(rnd()<chance);return goals;});
+  const weight=(n,other)=>Math.max(-.65,Math.min(.95,(clubOverall45(n)-clubOverall45(other))/40));
+  return [a,b].map((n,k)=>{let goals=0;const chance=Math.max(.06,Math.min(.65,.25+weight(n,k===0?b:a)/4+(k===0?.04:0)));for(let j=0;j<5;j++)goals+=+(rnd()<chance);return goals;});
 }
 function playRound22(d,item,userIndex=-1,userScore=[]){
   const {def,pairs,round,c}=item;
