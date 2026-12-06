@@ -74,3 +74,43 @@
 .event30 button {margin-left:auto;font-size:.74rem;min-height:32px;padding:.26rem .5rem;}
 .crest40 {object-fit:contain;padding:2px;background:#ffffff0d;}
 .original-mark40 {clip-path:polygon(0 0,100% 0,100% 66%,50% 100%,0 66%);border-radius:.3rem .3rem 0 0;}
+.broadcast41{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}
+.broadcast41 .pitch40{max-width:none;margin:0;padding:.6rem;background:#14221c;border:1px solid #34483b;border-radius:.6rem}
+.broadcast41 .pitch40 figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem .8rem;padding:.65rem .25rem .1rem}
+.broadcast41 .pitch40 figcaption strong{color:var(--ink)}
+.broadcast41 #liveContent30{max-height:420px}
+.broadcast41 .actions{margin-top:0}
+@media(max-width:740px){.broadcast41{grid-template-columns:minmax(0,1fr)}}
+.stage42{display:block;font-size:.75rem;color:var(--sub);margin-top:.18rem}
+.fixture-stage42{font-size:1rem;font-weight:780;color:var(--ink);margin:.25rem 0 .6rem}
+.aggregate42{text-align:center;font-size:.86rem;color:var(--sub);margin:.3rem 0 .7rem}
+.broadcast-title44{margin:.35rem 0 .45rem}
+.broadcast-title44 h1{font-size:clamp(1.75rem,4vw,2.7rem);margin:0}
+.broadcast-title44 p{font-size:.82rem;margin:.2rem 0;color:var(--sub)}
+.compact-score44{padding:.44rem .75rem;gap:.3rem}
+.compact-score44 strong{font-size:clamp(1.55rem,4vw,2.3rem);line-height:1.05}
+.compact-score44 .team-badge{gap:.25rem}
+.compact-score44 .team-badge .club-mark{width:1.85rem;height:1.85rem}
+.sticky-score44{position:sticky;top:48px;z-index:2}
+.compact-actions44{gap:.34rem}
+.compact-actions44 button,.compact-live44 .actions button{min-height:35px;padding:.27rem .56rem}
+.compact-live44 .broadcast41{margin-top:.55rem;gap:.65rem}
+.compact-live44 .pitch40 svg{max-height:min(41vh,390px)}
+.latest-event44{font-size:.9rem;margin:.4rem 0;line-height:1.27;min-height:2.3rem}
+.pause-options44{font-size:.84rem}
+.rhythm44,.match-highlight44{font-size:.88rem}
+.moment44 rect{fill:#132219;stroke:#d8fc62;stroke-width:.65}
+.moment44 text{fill:#d8fc62;font-size:5px;font-weight:900}
+.moment44 .actor44{fill:white;font-size:3px}
+.moment44.goal,.moment44.penGoal{animation:goal44 .62s ease-out both;transform-origin:60px 35px}
+@keyframes goal44{0%{opacity:0;transform:scale(.55)}55%{transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+.moment44.yellow{animation:card44 .38s ease-out both}
+.moment44.yellow rect{fill:#3d3120;stroke:#ffd34e}.moment44.yellow text{fill:#ffd34e}
+.moment44.red,.moment44.penMiss{animation:card44 .44s ease-out both}
+.moment44.red rect,.moment44.penMiss rect{fill:#4a2024;stroke:#ff8178}
+.moment44.red text,.moment44.penMiss text{fill:#ff8178}
+@keyframes card44{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+.event30.yellow{border-left:3px solid #ffd34e}.event30.red{border-left:3px solid #ff8178}
+.event30.penalty{border-left:3px solid #58bbff}.event30.goal{border-left:3px solid #d8fc62}
+.shotmap44 svg{width:100%;max-height:240px}.map-key44{color:#d8fc62}.map-key44.save{color:#58bbff}.map-key44.miss{color:#f2b290}
+@media(max-width:740px){.compact-live44 .broadcast41{display:block}.compact-live44 .pitch40 svg{max-height:31vh}.compact-live44 .pitch40{padding:.3rem}.compact-live44 .pitch40 figcaption{padding:.25rem}.compact-live44 #liveContent30{max-height:150px}.compact-live44 .actions button{font-size:.79rem}.compact-score44 .team-badge{font-size:.68rem}.compact-score44 .team-badge .flag,.compact-score44 .state-flag30{display:none}}
