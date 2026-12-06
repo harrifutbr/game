@@ -22,13 +22,53 @@ with sync_playwright() as p:
     page.goto(f'http://127.0.0.1:{server.server_port}/')
     page.wait_for_function('!!navigator.serviceWorker.controller')
     page.evaluate("choose(6);Object.assign(draft20,{name:'Diretor QA',club:'Comercial-SP'});create20()")
+    assert page.evaluate("""() => {
+        const d=state22(), league=leagueDefs22.find(l=>l.id==='SP:3');
+        const def=cupDefs22.find(l=>l.id==='play:SP:1');
+        const seed=['A','B','C','D','E','F','G','H'];
+        const first={pairs:[['A','H'],['B','G'],['C','F'],['D','E']],result:[[2,1],[2,1],[2,1],[2,1]],winners:[null,null,null,null]};
+        const second={...first,winners:['A','B','C','D']};
+        const semi={pairs:[['A','D'],['B','C']],winners:['A','B']};
+        const c={seed,rounds:[first,second,{...semi,winners:[null,null]},semi]};
+        return phase42({def:league,round:0},d).startsWith('Rodada 1/')
+          &&phase42({def,round:0,c})==='Quartas de final · jogo de ida'
+          &&phase42({def,round:1,c})==='Quartas de final · jogo de volta'
+          &&phase42({def,round:2,c})==='Semifinal · jogo de ida'
+          &&phase42({def,round:4,c})==='Final · jogo de ida'
+          &&aggregate42({def,round:1,c},['H','A']).includes('H 1 × 2 A');
+    }""")
     assert page.locator('#app').get_by_role('heading',name='Próximos jogos').count()==1
     page.locator('#nav').get_by_role('button',name='Classificação',exact=True).click()
     page.locator('#myClub40').wait_for()
     assert 'Paulista' in page.locator('main h1').inner_text()
+    page.get_by_role('button',name='Início',exact=True).click()
+    page.get_by_role('button',name='Abrir Copa Paulista').click()
+    page.get_by_role('heading',name='Copa Paulista',exact=True).wait_for()
+    assert page.get_by_role('heading',name='Vagas nacionais').count()==1
     page.get_by_role('button',name='Calendário',exact=True).click()
     page.get_by_role('heading',name='Calendário',exact=True).wait_for()
     assert page.evaluate("fixtures40().future.some(f=>f.def.id==='state:SP')")
+    assert page.evaluate("!paulEntrants43(state22()).flat().some(name=>['Palmeiras','Corinthians','São Paulo','Santos'].includes(name))")
+    assert page.evaluate("paulEntrants43(state22()).flat().length===16")
+    assert page.evaluate("""() => {
+      const original=state22(),d={...original,cups:{}};
+      const sp=cupDefs22.find(x=>x.id==='state:SP'),rj=cupDefs22.find(x=>x.id==='state:RJ');
+      for(const [def,amount] of [[sp,14],[rj,10]]){
+        const c=cupAt22(def,d,true);
+        const seed=c.seed.slice();
+        if(def===sp&&(!seed.includes('Comercial-SP')||seed.length!==16))return false;
+        if(def===rj&&seed.length!==24)return false;
+        for(let i=0;i<amount;i++){
+          const round=roundCup22(def,d), tally=round.pairs.map(()=>[1,1]);
+          if(i===0&&def===sp&&(!round.group||round.pairs.length!==8))return false;
+          if(i===6&&def===sp&&(!phase42(round,d).startsWith('Play-in')||round.pairs.length!==4))return false;
+          if(i===2&&def===rj&&round.pairs.length!==8)return false;
+          regionalResult43(d,round,tally);
+        }
+        if(!c.champion||!seed.includes(c.champion)||def===rj&&!c.third43)return false;
+      }
+      return true;
+    }""")
     page.get_by_role('button',name='Mercado',exact=True).click()
     page.get_by_role('button',name='Técnicos',exact=True).click()
     before=page.evaluate('headCoach40().coach.id')
@@ -52,12 +92,19 @@ with sync_playwright() as p:
     page.get_by_role('heading',name='Premiações',exact=True).wait_for()
     page.get_by_role('button',name='Mercado',exact=True).click()
     page.get_by_role('button',name='Vender',exact=True).click()
-    page.get_by_role('button',name='Colocar à venda',exact=True).first.click()
-    page.evaluate("for(let i=0;i<10&&!offers40().some(x=>x.state==='Proposta');i++){if(pending22())finish(1,1);else advance(1)}")
-    assert page.evaluate("offers40().some(x=>x.state==='Proposta')")
-    page.evaluate("go22('Mercado');setMarket31('offers')")
-    page.get_by_role('button',name='Aceitar',exact=True).click()
-    assert page.evaluate("offers40()[0].state==='Aceita'")
+    sale=page.evaluate("""() => {
+        const [a,b]=roster22(s.club);
+        offers40().push({id:a.id,day:s.day,state:'Anunciado'});
+        return {old:a.id,newId:b.id,day:s.day,budget:s.budget};
+    }""")
+    page.get_by_role('button',name='Receber propostas',exact=True).nth(1).click()
+    assert page.evaluate("marketTab31==='offers'&&offers40().every(x=>x.state==='Proposta'&&x.bids.length===3)")
+    assert page.get_by_role('button',name='Aceitar proposta',exact=True).count()==6
+    best=page.evaluate("offers40()[0].bids[0]")
+    page.get_by_role('button',name='Aceitar proposta',exact=True).first.click()
+    assert page.evaluate("offers40()[0].state==='Aceita'") and page.evaluate('s.day')==sale['day']
+    assert page.evaluate('s.budget')==sale['budget']+best['amount']
+    assert page.evaluate("([club,id])=>roster22(club).some(p=>p.id===id)",[best['club'],sale['old']])
     assert page.evaluate("""() => {
         const d=state22(),list=leagueDefs22.find(x=>x.id==='BR:3').clubs.slice();
         const data={year:2027,cups:{'state:SP':{champion:'Clube QA Campeão',rounds:[{pairs:[['Clube QA Campeão','Clube QA Vice']]}]}}};
