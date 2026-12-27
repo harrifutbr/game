@@ -4,7 +4,7 @@ const chance30=n=>Math.max(.08,Math.min(.91,n));
 const roll30=p=>Math.random()<chance30(p);
 const bounded32=(n,min,max)=>Math.max(min,Math.min(max,n));
 function liveOptions30(m,kind){
-  const strength=m.skill, passSkill=slot<3?(life30().attrs.Passe||0)*.002:0, defendSkill=slot<3?(life30().attrs.Defesa||0)*.002:0, energy=m.stamina/100, combo=m.cohesion/100;
+  const strength=m.skill+m.edge45*.004, passSkill=slot<3?(life30().attrs.Passe||0)*.002:0, defendSkill=slot<3?(life30().attrs.Defesa||0)*.002:0, energy=m.stamina/100, combo=m.cohesion/100;
   if(kind==='keeper')return [
     ['linha','Esperar na linha',.64+strength+defendSkill,'Defender a finalização'],
     ['sair','Sair para fechar o ângulo',.58+energy*.12,'Abafar a jogada']
@@ -70,6 +70,7 @@ function resolveLive30(id,manual=true){
       if(player&&outgoing){
         m.lineup[m.lineup.indexOf(outgoing)]=player;
         m.skill+=(player.overall-outgoing.overall)/210;
+        m.edge45+=(player.overall-outgoing.overall)/11;
         m.defence+=ok?1.6:.5;
         tell30(m,'Sai '+outgoing.name+'. Entra '+player.name+'.','change');
       }
@@ -89,7 +90,7 @@ function resolveLive30(id,manual=true){
   }else if(id==='passar'){
     if(ok){
       m.attack+=2;m.attack40.actor=s.name;tell30(m,s.name+' encontrou espaço com o passe pelo setor '+pitchLanes40[m.attack40.lane]+'.','change',true);
-      if(roll30(.27+m.cohesion*.002)){m.shots[0]++;const teammate=m.lineup.find(p=>p.position==='ATA'&&p.id!=='career44')||namedPlayer44(m,0,'attack');goal30(m,0,'Finalização após troca de passes.',teammate,{id:'career44',name:s.name});}
+      if(Math.random()<bounded32(.2*2**(m.edge45/20)+m.cohesion*.002,.05,.6)){m.shots[0]++;const teammate=m.lineup.find(p=>p.position==='ATA'&&p.id!=='career44')||namedPlayer44(m,0,'attack');goal30(m,0,'Finalização após troca de passes.',teammate,{id:'career44',name:s.name});}
     }else{m.defence--;tell30(m,'O passe foi interceptado e o rival prepara a transição.','change');}
   }else{
     if(ok){m.attack+=2;tell30(m,'Você passou pelo marcador. Seu time segue com a bola perto da área.','change');}
@@ -130,7 +131,9 @@ function liveBeat30(){
     if(!m.stopChoices){const options=liveOptions30(m,m.choice);resolveLive30(options[0][0],false);return;}
   }else{
     const numerical=(m.ejected44[1].length-m.ejected44[0].length)*.08;
-    const own=roll30(.49+(m.attack+m.skill*8)*.033+numerical);
+    // O time mais forte ataca mais e conclui melhor. A média de gols segue a mesma conta das outras partidas (goalRate45).
+    const share=bounded32(.5+m.edge45*.008,.25,.75);
+    const own=roll30(share+m.attack*.033+numerical);
     const side=own?0:1;
     const lane=attackLane40(m,side);
     if(m.minute>6&&Math.random()<.10&&teamPlayers44(m,1-side).length>8){
@@ -139,12 +142,14 @@ function liveBeat30(){
       paintLive30();queueLive30();return;
     }
     const actor=namedPlayer44(m,side,'attack');Object.assign(m.attack40,{actor:actor.name,outcome:'shot'});
-    const stamina=(m.stamina-60)*.0009;
-    const chance=own?.13+m.attack*.014+m.skill*.23+stamina:.17-m.defence*.014-stamina;
+    const stamina=(m.stamina-74)*.0009;
+    // Cinco oportunidades divididas pelos ataques do jogo. O resto dos minutos fica com cartões, intervalo e as suas decisões, que também dão gol no modo Jogador.
+    const level=goalRate45(own?m.edge45:-m.edge45)*5/[21,22,26][Math.floor(slot/3)]/(own?share:1-share)*(own&&slot<3?.55:1);
+    const chance=own?level+m.attack*.012+stamina:level-m.defence*.008-stamina;
     m.possessions[side]++;
     m.pressure=bounded32(m.pressure*.62+(own?1:-1)*21,-60,60);
     m.shots[side]++;
-    if(roll30(chance*.9)){
+    if(Math.random()<bounded32(chance,.03,.8)){
       const ways=['Finalização no canto após troca de passes.','A bola sobrou na área e foi para a rede.','O ataque aproveitou a abertura na defesa.'];
       goal30(m,side,ways[(m.minute+m.a+m.b)%ways.length]+' Ataque pelo setor '+pitchLanes40[lane]+'.',actor);
     }else{
@@ -178,7 +183,7 @@ function startLive30(){
   const team=activeSide22(f),rival=f.pair.find(n=>n!==team);
   const key=[s.day,f.def.id,f.round,f.index,team].join('|');
   if(!live30||live30.key!==key||live30.owner!==s){
-    const roster=slot>=3?lineup22():selection44(s.club),bench=slot>=3?roster22(s.club).filter(p=>!roster.some(q=>p.id===q.id)):[];
+    const roster=slot>=3?lineup22():selection44(team),bench=slot>=3?roster22(s.club).filter(p=>!roster.some(q=>p.id===q.id)):[];
     const l=life30(), chosen=localStorage.getItem('hf30-speed');
     const started=slot>=3||s.energy>=42;
     const tie44=tieData44(f,[team,rival]);
@@ -190,7 +195,7 @@ function startLive30(){
     }
     live30={key,owner:s,team,rival,competition:f.def.name,stage42:phase42(f),ida42:aggregate42(f,f.pair),tie44,pauseEvents44:[],minute:0,a:0,b:0,g:0,ass:0,stamina:slot<3?Math.min(100,s.energy+(l.attrs.Resistência||0)*.25):96,
       skill:(strength22()+(slot<3?benefit30('finalização')+benefit30('defesa')+(l.attrs['Finalização']||0)*.22:0))/140,
-      cohesion:l.relations.elenco||0,attack:style40==='Ofensivo'?2:0,defence:style40==='Defensivo'?2:0,style40,lanes40:[[0,0,0],[0,0,0]],
+      edge45:edge45(f),cohesion:l.relations.elenco||0,attack:style40==='Ofensivo'?2:0,defence:style40==='Defensivo'?2:0,style40,lanes40:[[0,0,0],[0,0,0]],
       shots:[0,0],onTarget:[0,0],possessions:[0,0],pressure:0,choices:0,successes:0,log:[],lineup:roster.slice(),away44:selection44(rival),events44:[],cards44:[{},{}],ejected44:[[],[]],bench,subs:0,
       started,careerPosition44:who,nextChoice:13,choice:'',speed:Object.hasOwn(interval30,chosen)?chosen:'fast',stopChoices:true,paused:false};
     tell30(live30,started?'Bola em jogo.':'O treinador preservou você no banco por causa da energia.');

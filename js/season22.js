@@ -34,8 +34,11 @@ const refBR22 = HF_DATA.paulista.brazil_calendar;
 const nationalLabel22 = ['Série A','Série B','Série C','Série D'];
 const leagueDefs22 = [];
 function addLeague22(region, level, name, names, options={}) {
-  const clubs = unique22(names.filter(Boolean));
-  if (clubs.length >= 2) leagueDefs22.push({id:region+':'+level,region,level,name,clubs,...options});
+  const id=region+':'+level, before45=unique22(names.filter(Boolean));
+  // Divisão revisada em data/clubs45.js. A lista antiga fica guardada para as carreiras que já estavam em andamento.
+  const revised=Object.hasOwn(DIVISIONS45,id);
+  const clubs=revised?DIVISIONS45[id].split('|'):before45;
+  if (clubs.length >= 2) leagueDefs22.push({id,region,level,name,clubs,...(revised?{before45}:{}),...options,...INFO45[id]});
 }
 const legacyBR22 = real08.BR.map(line => line.split('|').map(canonBR22));
 const topBR22 = unique22((HF_DATA.leagues.BR?.[1]?.[2] || legacyBR22[0]).map(canonBR22));
@@ -147,17 +150,26 @@ for(const def of leagueDefs22.filter(d=>d.paul)){
 }
 const playableClubs22 = unique22(leagueDefs22.flatMap(d=>d.clubs)).sort((a,b)=>a.localeCompare(b,'pt-BR'));
 const clubLeagues22 = new Map();
-for (const d of leagueDefs22) for (const n of d.clubs) {
+const currentClubs45 = new Set(playableClubs22);
+// Primeiro as listas atuais. Depois os nomes que só existem nas antigas, para as carreiras em andamento.
+for (const [d,names] of leagueDefs22.map(d=>[d,d.clubs]).concat(leagueDefs22.map(d=>[d,(d.before45||[]).filter(n=>!currentClubs45.has(n))]))) for (const n of names) {
   if(!clubLeagues22.has(n))clubLeagues22.set(n,[]);
   clubLeagues22.get(n).push(d);
 }
+Object.assign(aliasBR22,ALIAS45);
 function rng22(text){
   let seed=2166136261;
   for(const c of text){seed=Math.imul(seed^c.charCodeAt(0),16777619);}
   return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 }
+// Carreira criada antes da revisão das divisões: continua com os clubes, a ordem e a tabela que já tinha.
+function keepLists45(d){
+  for(const l of leagueDefs22)if(l.before45)d.teams[l.id]??=l.before45.slice();
+  d.lists45=true;
+  return d;
+}
 function state22(){
-  if(s.season22) return s.season22;
+  if(s.season22) return s.season22.lists45?s.season22:keepLists45(s.season22);
   const year = s.world10?.year || +stamp22(s.day).slice(0,4);
   const data = {year,teams:{},results:{},cups:{},history:[],seed:Math.random().toString(36).slice(2),pendingDay:-1};
   if(s.world10){
@@ -171,6 +183,8 @@ function state22(){
     const def=options.at(-1);
     data.teams[def.id]=unique22(def.clubs.concat(s.club));
   }
+  if(clubLeagues22.has(s.club)&&!currentClubs45.has(s.club))keepLists45(data);
+  data.lists45=true;
   // Legacy saves keep their date and scores. This season's past fixtures are simulated.
   s.season22=data;
   return data;
@@ -283,10 +297,14 @@ function cupTables22(cup){
     return rank07({rows});
   });
 }
+// Chance de gol em cada uma das cinco oportunidades do jogo. A cada 13 pontos de vantagem ela dobra.
+// Assim o campeão e o lanterna fecham com pontuação parecida com a das temporadas reais de data/historico.json.
+const homeEdge45=2;
+const goalRate45=edge=>Math.max(.04,Math.min(.7,.27*2**(edge/13)));
 function scoreCPU22(d,item,a,b,i){
   const rnd=rng22([d.seed,d.year,item.def.id,item.round,i].join(':'));
-  const weight=(n,other)=>Math.max(-.65,Math.min(.95,(clubOverall45(n)-clubOverall45(other))/40));
-  return [a,b].map((n,k)=>{let goals=0;const chance=Math.max(.06,Math.min(.65,.25+weight(n,k===0?b:a)/4+(k===0?.04:0)));for(let j=0;j<5;j++)goals+=+(rnd()<chance);return goals;});
+  const edge=clubOverall45(a)-clubOverall45(b)+homeEdge45;
+  return [edge,-edge].map(x=>{let goals=0;const chance=goalRate45(x);for(let j=0;j<5;j++)goals+=+(rnd()<chance);return goals;});
 }
 function playRound22(d,item,userIndex=-1,userScore=[]){
   const {def,pairs,round,c}=item;

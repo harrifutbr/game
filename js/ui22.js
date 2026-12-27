@@ -12,6 +12,7 @@ mode06=i=>roleNames22[Math.floor(i/3)]||roleNames22[0];
 function go22(p){clearTimeout(clock30);if(p==='Classificação')return openTable40();if(p==='Vida')phoneApp30='';sub22='';focus22='';notice='';page=p;render();}
 function setFocus22(id){focus22=id;render();}
 function setSub22(id){sub22=id;focus22='';render();}
+const crestFiles45=new Set(Object.values(CRESTS40.crests).map(String));
 function clubName22(name){
   const info=clubInfo22(name);
   const initials=name.split(/[ -]+/).filter(Boolean).slice(0,3).map(w=>w[0]).join('');
@@ -21,7 +22,8 @@ function clubName22(name){
   const iso=(region?'BR':info[2]||country22[clubLeagues22.get(name)?.[0]?.region])?.toLowerCase();
   const image=iso&&flagsAssets30.has(iso)?'<img class="country-flag30" src="./assets/flags/'+iso+'.svg" alt="'+iso.toUpperCase()+'">':'';
   const alias=Object.keys(aliasBR22).find(n=>aliasBR22[n]===name&&Object.hasOwn(CRESTS40.crests,key22(n)));
-  const crest=(Object.hasOwn(CRESTS40.crests,key22(name))?CRESTS40.crests[key22(name)]:null)||CRESTS40.crests[key22(alias||'')];
+  const linked=Object.hasOwn(LINKS45,name)?squadIds45(name)[0]||'':null;
+  const crest=crestFiles45.has(linked)?linked:linked===''?null:(Object.hasOwn(CRESTS40.crests,key22(name))?CRESTS40.crests[key22(name)]:null)||CRESTS40.crests[key22(alias||'')];
   const crestFile=key22(name)==='comercialsp'?'comercial-sp.svg':crest?crest+'.png':null;
   const mark=crestFile?`<img class="club-mark crest40" src="./assets/crests/${crestFile}" alt="" loading="lazy">`:
     `<span class="club-mark original-mark40" style="--club-color:hsl(${hue} 60% 34%)">${esc(initials.toUpperCase())}</span>`;
@@ -146,7 +148,8 @@ function fixtureBox22(inDay=false){
   const team=activeSide22(f)||s.club;
   const rival=f.pair?.find(n=>n!==team)||'A definir';
   const home=f.pair?.[1]===team?rival:team, away=home===team?rival:team;
-  return `<section class="fixture-card"><div class="fixture-meta"><span class="eyebrow">${esc(f.def.name)}</span><span>${dateLabel22(f.day)}${due?' · Disponível':''}</span></div><p class="fixture-stage42">${esc(phase42(f))}</p><div class="versus">${badge22(home)}<b>×</b>${badge22(away)}</div>${aggregate42(f,[home,away])?'<p class="aggregate42">'+esc(aggregate42(f,[home,away]))+'</p>':''}<div class="actions">${due?(inDay&&slot<6?action22(slot<3?'Jogar em 2D':'Comandar em 2D','start()','primary'):inDay?action22('Assistir em 2D','start()','primary'):action22('Abrir partida',"go22('Partida')",'primary'))+(inDay?action22('Simulação interativa','startLive30()','primary'):'')+action22('Resultado imediato','simulate06()'):action22('Avançar até o jogo',"advance('match')",'primary')}</div></section>`;
+  const force45=f.pair?'<p class="fixture-stage42">Força dos onze em campo: '+[home,away].map(n=>Math.round(level45(eleven45(n)))).join(' × ')+'</p>':'';
+  return `<section class="fixture-card"><div class="fixture-meta"><span class="eyebrow">${esc(f.def.name)}</span><span>${dateLabel22(f.day)}${due?' · Disponível':''}</span></div><p class="fixture-stage42">${esc(phase42(f))}</p><div class="versus">${badge22(home)}<b>×</b>${badge22(away)}</div>${force45}${aggregate42(f,[home,away])?'<p class="aggregate42">'+esc(aggregate42(f,[home,away]))+'</p>':''}<div class="actions">${due?(inDay&&slot<6?action22(slot<3?'Jogar em 2D':'Comandar em 2D','start()','primary'):inDay?action22('Assistir em 2D','start()','primary'):action22('Abrir partida',"go22('Partida')",'primary'))+(inDay?action22('Simulação interativa','startLive30()','primary'):'')+action22('Resultado imediato','simulate06()'):action22('Avançar até o jogo',"advance('match')",'primary')}</div></section>`;
 }
 function agendaView22(){
   const d=state22();
@@ -290,7 +293,7 @@ function legacy22(p){
   originalRender();page=old;renderNav22();
   return $('app').innerHTML;
 }
-const controls22 = () => panel22('Controles','<p>Setas ou WASD para mover. Espaço para chutar e X para passar. Durante jogos de Treinador, Q alterna o atleta. O Diretor acompanha a partida sem controle direto.</p>');
+const controls22 = () => panel22('Controles','<p>Setas ou WASD para mover. Espaço para chutar e X para passar. Segure para cima ou para baixo na hora do chute e escolha o canto. Sem a bola, X pede o passe e encostar no rival tenta o desarme. Durante jogos de Treinador, Q alterna o atleta. O Diretor acompanha a partida sem controle direto.</p>');
 render=function(){
   cancelAnimationFrame(raf);
   if(match?.phaser22)match.phaser22.destroy(true);

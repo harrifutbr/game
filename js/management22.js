@@ -3,8 +3,11 @@ const formations22=['4-3-3','4-4-2','3-5-2','4-2-3-1'];
 const tactics22=['Equilibrado','Ofensivo','Defensivo','Posse de bola'];
 const positions22=['GOL','DEF','MEI','ATA'];
 function clubInfo22(club){
-  const match=Object.keys(aliasBR22).find(name=>aliasBR22[name]===club&&HF_DATA.metadata[key22(name)]);
-  return HF_DATA.metadata[key22(club)]||HF_DATA.metadata[key22(match||'')]||['','','','',''];
+  const homes=(clubLeagues22.get(club)||[]).map(l=>country22[l.region]||'BR');
+  // A ficha de um xará de outro país não vale. Mônaco e Andorra são exceção: jogam na liga do vizinho.
+  const fits=info=>!info[2]||!homes.length||homes.includes(info[2])||['MC','AD'].includes(info[2]);
+  const names=[club,...Object.keys(aliasBR22).filter(name=>aliasBR22[name]===club)];
+  return names.map(key22).filter(k=>k&&Object.hasOwn(HF_DATA.metadata,k)).map(k=>HF_DATA.metadata[k]).find(fits)||['','','','',''];
 }
 function roster22(club,historical=false){
   const management=management22();
@@ -17,7 +20,7 @@ function roster22(club,historical=false){
   const first=['Gabriel','Lucas','Rafael','Mateus','André','Daniel','Bruno','Felipe','Caio','João','Pedro','Vitor','Yuri','Léo','Nicolas','Leonardo','Enzo','Henry','Samuel','Gustavo'];
   const last=['Ferraz','Monteiro','Valença','Lopes','Moura','Campos','Vieira','Alves','Rocha','Costa','Dias','Pires','Bastos','Mendes','Freitas','Amaral','Matos','Pereira','Neves','Reis'];
   const pick=a=>a[Math.floor(random()*a.length)];
-  const basis=clubBase45(club)-12;
+  const basis=clubBase45(club)-10; // com 23 nomes, a média dos onze melhores fica na força do clube
   const counts=positions22.map(pos=>list.filter(p=>p.position===pos).length);
   const quota=[3,7,7,6];
   for(let i=0;list.length<23;i++){
@@ -173,13 +176,22 @@ function strength22(){
   const level=roster.reduce((n,p)=>n+p.overall,0)/Math.max(1,roster.length);
   return (level-60)*.85+(slot>=6?(headCoach40().coach.rating-60)*.22:0)+(s.prep22||0)*.55+(projectLevel32('facility')-1)*1.4;
 }
+const level45=list=>list.reduce((n,p)=>n+p.overall,0)/Math.max(1,list.length);
+const eleven45=team=>slot<3||team!==s.club?selection44(team):lineup22();
+// Vantagem do seu time nesta partida, em pontos de OVR: a diferença entre os onze em campo, o mando e o que você acrescenta
+// (preparação, centro de treinamento e técnico; no modo Jogador, a sua nota e a sua energia).
+function edge45(item){
+  const team=activeSide22(item), rival=item.pair.find(n=>n!==team);
+  const own=level45(eleven45(team)), extra=strength22()-(slot<3?0:(own-60)*.85);
+  return own-level45(eleven45(rival))+extra*.35+(item.pair[0]===team?homeEdge45:-homeEdge45);
+}
 simulate06=function(){
   if(typeof live30!=='undefined'){clearTimeout(clock30);live30=null;}
   const fixture=pending22();
   if(!fixture)return msg('Avance até a próxima partida.');
-  const team=activeSide22(fixture),other=fixture.pair.find(n=>n!==team);
-  const own=Math.max(.09,Math.min(.63,.28+(strength22()+clubReputation22(team)-clubReputation22(other))/100+(s.style==='Ofensivo'?.07:0)));
-  const against=.28+(s.style==='Defensivo'?-.06:s.style==='Ofensivo'?.04:0);
+  const edge=edge45(fixture), style=slot>=6?directorPlan40().style:s.style;
+  const own=goalRate45(edge)+(style==='Ofensivo'?.07:0);
+  const against=goalRate45(-edge)+(style==='Defensivo'?-.06:style==='Ofensivo'?.04:0);
   const score=p=>Array.from({length:5},()=>+(Math.random()<p)).reduce((a,b)=>a+b,0);
   const a=score(own),b=score(against),g=slot<3?Math.min(a,score(s.pos==='Atacante'?.18:.08)):0;
   const ass=slot<3?Math.min(a-g,score(s.pos==='Meia'?.18:.08)):0;
@@ -187,7 +199,7 @@ simulate06=function(){
   finish(a,b,g,ass);
 }
 accept=function(){
-  if(!s.offer||!playableClubs22.includes(s.offer.club))return;
+  if(!s.offer||!clubLeagues22.has(s.offer.club))return;
   if(slot<3&&!window22())return msg('Contrato disponível durante a janela.');
   s.club=s.offer.club;s.salary=s.offer.salary;s.offer=null;
   if(slot>=3){s.budget=100000;management22();}
@@ -254,7 +266,8 @@ offer=function(){
   if(slot<3&&!window22())return msg('A próxima janela de transferências ainda está fechada.');
   if(s.offer?.level44&&s.offer.day44===s.day)return msg('Você já tem uma proposta de hoje.');
   const d=state22(), assessment=careerIndex44();
-  const options=playableClubs22.filter(n=>n!==s.club&&!n.includes('(fic.)')).map(club=>({club,target:clubStanding44(club,d)}));
+  const active=unique22(leagueDefs22.flatMap(l=>d.teams[l.id]||l.clubs)).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const options=active.filter(n=>n!==s.club&&!n.includes('(fic.)')).map(club=>({club,target:clubStanding44(club,d)}));
   const floor=slot<3?assessment.level-10:Math.max(assessment.standing-6,assessment.level-10);
   const candidates=options.filter(o=>o.target>=floor&&o.target<=assessment.level+11&&Math.abs(o.target-assessment.level)<=12);
   const best=(candidates.length?candidates:options.filter(o=>o.target>=floor)).sort((a,b)=>Math.abs(a.target-assessment.level)-Math.abs(b.target-assessment.level)).slice(0,18);
@@ -265,27 +278,56 @@ offer=function(){
   s.offer={club:selected.club,salary:Math.max(s.salary+250,base),level44:selected.target,day44:s.day};
   msg('Nova proposta compatível com sua trajetória.');
 };
+// Códigos de elenco do clube: primeiro a tabela revisada, depois o nome. Nome sem letras latinas não vira chave.
+function squadIds45(club){
+  if(Object.hasOwn(LINKS45,club))return [].concat(LINKS45[club]||[]);
+  const names=[club,...Object.keys(aliasBR22).filter(name=>aliasBR22[name]===club)];
+  const key=names.map(key22).find(k=>k&&Object.hasOwn(SQUADS44.lookup,k));
+  return key?[SQUADS44.lookup[key]]:[];
+}
 function realSquad44(club){
-  const known=Object.hasOwn(SQUADS44.lookup,key22(club))?SQUADS44.lookup[key22(club)]:null;
-  const alternate=Object.keys(aliasBR22).find(name=>aliasBR22[name]===club&&Object.hasOwn(SQUADS44.lookup,key22(name)));
-  const id=known||SQUADS44.lookup[key22(alternate||'')];
-  return id?SQUADS44.clubs[id]:null;
+  const [main,...extra]=squadIds45(club).map(id=>SQUADS44.clubs[id]).filter(Boolean);
+  if(!main||!extra.length)return main||null;
+  return {...main,players:extra.flatMap(c=>c.players).concat(main.players)};
 }
 // OVR estimado para o jogo, não notas oficiais EA.
+// Força do clube: a tabela revisada em data/clubs45.js e, para quem não está nela, a faixa da divisão com uma pequena variação fixa.
+const nationBase45=new Map(Object.entries(NATIONS45).map(([iso,level])=>[nation22(iso),level]));
 function clubBase45(club){
-  const bands={BR:[73,63,53,44],SP:[58,49,42,35,29],Inglaterra:[82,72,62,54,46,39],Espanha:[81,70,59,49,41],Alemanha:[80,70,60,49],Itália:[80,69,58,47],França:[77,66,56,46],Portugal:[73,61,51,42],Argentina:[70,58,48,39]};
-  const levels=clubLeagues22.get(club)||[];
-  const base=Math.max(30,...levels.map(l=>bands[l.region]?.[l.level]??Math.max(25,(Object.hasOwn(regions,l.region)?48:67)-l.level*9)));
-  return Math.max(20,Math.min(90,base+Math.round((rng22('club45:'+club)()-.5)*12)));
+  const known=[club,aliasBR22[club]].find(n=>n&&Object.hasOwn(FORCE45,n));
+  if(known)return FORCE45[known];
+  if(nationBase45.has(club))return nationBase45.get(club);
+  const founded=s?.founded&&s.club===club?leagueDefs22.filter(l=>l.region===s.founded.region).slice(-1):[];
+  const band=l=>{
+    const list=BANDS45[l.region];
+    return list?list[l.level]??list.at(-1)-8*(l.level-list.length+1):48-9*l.level;
+  };
+  const base=Math.max(30,...(clubLeagues22.get(club)||founded).map(band));
+  return Math.max(20,Math.min(90,base+Math.round((rng22('club45:'+club)()-.5)*8)));
+}
+// Nota já conhecida do jogador: a revisada, a calculada pelo valor de mercado ou a da tabela LEVELS45.
+// Sem valor de mercado, o cadastro só repete a média da liga: um garoto da base virava titular.
+function knownLevel45([id,,,,reviewed,details]){
+  return Number.isInteger(reviewed)&&(!details||details.marketValueEUR>0)?reviewed:LEVELS45.get(id);
 }
 function sourcePlayers44(source,club){
   if(!source)return [];
-  const base=clubBase45(club), seen=new Set();
-  return source.players.filter(p=>!seen.has(p[0])&&seen.add(p[0])).map(([id,name,position,age,reviewed,details])=>{
-    const ageAdj=age<21?-4:age>34?-3:0;
-    const overall=Number.isInteger(reviewed)?reviewed:Math.max(15,Math.min(94,base+ageAdj+Math.round((rng22('ovr45:'+id)()-.5)*18)));
-    return {id:'r-'+id,name,position,age,overall,...(details||{}),tag:details?'Nome real · OVR HF estimado TM':Number.isInteger(reviewed)?'Nome real · OVR HF revisado':'Nome real · OVR estimado'};
+  const base=clubBase45(club), lift=LIFT45[clubLeagues22.get(club)?.[0]?.region]||0, seen=new Set();
+  const level=p=>{const n=knownLevel45(p);return n&&p[5]?n+lift:n;};
+  const list=source.players.filter(p=>!seen.has(p[0])&&seen.add(p[0]));
+  // Com os titulares já avaliados, quem sobra sem nota é reserva. Sem ninguém avaliado, o elenco gira em torno da força do clube.
+  const rated=list.filter(level).length>=6;
+  const squad=list.map(player=>{
+    const [id,name,position,age,,details]=player, known=level(player);
+    const ageAdj=age<21?-4:age>34?-3:0, sway=rng22('ovr45:'+id)()-.5;
+    const guess=rated?Math.min(base-6,Math.round(37+base*.4))+ageAdj+Math.round(sway*8):base-5+ageAdj+Math.round(sway*18);
+    const overall=known??Math.max(15,Math.min(94,guess));
+    return {id:'r-'+id,name,position,age,overall,...(details||{}),tag:!known?'Nome real · OVR estimado':details?'Nome real · OVR HF estimado TM':'Nome real · OVR HF revisado'};
   });
+  if(rated||!squad.length)return squad;
+  // As estimativas sobem ou descem juntas até os onze melhores baterem com a força do clube.
+  const best=squad.map(p=>p.overall).sort((a,b)=>b-a).slice(0,11), gap=Math.round(base-best.reduce((n,x)=>n+x,0)/best.length);
+  return squad.map((p,i)=>level(list[i])?p:{...p,overall:Math.max(15,Math.min(94,p.overall+gap))});
 }
 const clubOverallCache45=new Map();
 function clubOverall45(club){
@@ -293,5 +335,6 @@ function clubOverall45(club){
   const players=sourcePlayers44(realSquad44(club),club).sort((a,b)=>b.overall-a.overall).slice(0,11);
   const base=clubBase45(club);
   const result=players.length?Math.round((players.reduce((n,p)=>n+p.overall,0)+Math.max(0,11-players.length)*base)/11):base;
-  clubOverallCache45.set(club,result);return result;
+  if(clubLeagues22.has(club))clubOverallCache45.set(club,result);
+  return result;
 }

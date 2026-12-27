@@ -73,6 +73,7 @@ function directorBench40(m){
   m.subs++;
   m.stamina=Math.min(100,m.stamina+7);
   m.skill+=(incoming.overall-replace.overall)/220;
+  m.edge45+=(incoming.overall-replace.overall)/11;
   if(underPressure){
     m.blockLane40=m.lanes40[1].indexOf(Math.max(...m.lanes40[1]));
     m.defence+=1.8;
