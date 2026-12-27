@@ -38,7 +38,8 @@ with sync_playwright() as p:
     assert page.locator('#marketResults31 tbody tr').count()==0
     page.get_by_role('button',name='Elencos',exact=True).click()
     page.get_by_label('Posição',exact=True).select_option('GOL')
-    assert page.locator('#squadResults31 tbody tr').count()==3
+    # O elenco do Corinthians mudou com os dados novos. O filtro tem de mostrar todos os goleiros do elenco, e só eles.
+    assert page.locator('#squadResults31 tbody tr').count()==page.evaluate("roster22(s.club).filter(p=>p.position==='GOL').length")>=3
     page.get_by_role('button',name='Campeonatos',exact=True).click()
     page.get_by_role('heading',name='Minhas competições').wait_for()
     page.get_by_label('Estado',exact=True).select_option('SP')

@@ -80,6 +80,9 @@ with sync_playwright() as p:
             assert page.evaluate("match.players.length===22")
             page.locator('#field22 canvas').wait_for()
             page.evaluate("match.t=.01")
+            # Empate em jogo eliminatório no 2D agora vai para os pênaltis, na tela da narração.
+            page.wait_for_function("!match")
+            page.evaluate("while(live30){clearTimeout(clock30);liveBeat30()}")
             page.get_by_role('heading',name='Pós-jogo').wait_for()
     assert not errors,errors
     print('Celular, compra e equipamento, impacto social, HF Bet liquidado pelo calendário, códigos de clube, simulação, substituição, pós-jogo e 11 × 11: OK.')
